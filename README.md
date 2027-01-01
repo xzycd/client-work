@@ -1,14 +1,15 @@
 # Client Work
 
-A small portfolio of front-end design pieces. Each is self-contained — open the
-HTML files directly in a browser (no build step, no server).
+A small portfolio of front-end design pieces. Each one opens as a plain HTML file
+in a browser, with no server. Only the city model has a build step, and its built
+copy is in the repo.
 
 **Live preview:** [xzycd.github.io/client-work](https://xzycd.github.io/client-work/)
 
 The root index (`index.html`, `landing.css`, `landing.js`) is a neutral grey
-page whose only colour comes from the work. The top is a strip of eight plates:
+page whose only colour comes from the work. The top is a strip of ten plates:
 one opens wide and the strip cycles through them, and hovering or focusing a
-plate takes over. The eight-bar mark in the header tracks which piece is in view, and
+plate takes over. The ten-bar mark in the header tracks which piece is in view, and
 each term in the opening sentence opens its own plate.
 Below the strip, each piece has a preview built from its own page, and clicking
 through wipes to that page's ground colour before it loads. Brand decisions and
@@ -21,14 +22,15 @@ header.
 ## Projects
 
 ### `spatial-field/`
-Interactive creative-direction instrument built with native HTML, CSS, JavaScript,
-and Three.js. Visitors shape a live spatial object through Direction, Structure,
-Build, and Delivery, then copy the resulting recipe or export a still.
+FIELD, a made-up instrument brand. One loop of steel wire hangs from the wordmark
+and you play it: pull it anywhere, let go, and a wave runs round the loop while you
+hear it. Where you pluck sets the tone and how far you pull sets the volume. Three
+shapes each have their own tuning, two pegs set pitch and ring time, and you can
+save the last eight seconds as a WAV.
 
-- [`index.html`](https://xzycd.github.io/client-work/spatial-field/) - live page
-- `field.js` - WebGL scene, topology changes, material system, and export logic
-- `styles.css` - responsive interface, light and dark themes, and reduced-motion treatment
-- `assets/` - generated material studies used across the experience and as a static fallback
+- [`index.html`](https://xzycd.github.io/client-work/spatial-field/) — live page
+- `field.js` — the string simulation, the sound and the Three.js scene
+- `DESIGN-DNA.md`
 
 ### `haul-type/`
 Specimen page for HAUL, a variable grotesque. Bone ground, true black, one hot
@@ -61,14 +63,14 @@ entire document live, and says so when the value you land on stops passing.
 - [`index.html`](https://xzycd.github.io/client-work/acid/) — live page
 
 ### `nebelmeer/`
-A made-up studio that builds a few houses above the sea of fog in Valais. It was
-called Aether until 2026-11-24, when it got a specific name and stopped inlining
-its media.
+A made-up studio that builds houses above the sea of fog in Switzerland. You start
+inside the fog at 640 m, and scrolling climbs out of it to a house at dawn. A
+pointer or finger leaves holes in the fog that drift shut. After the film there is
+a drawn slope with four houses and a fog line you can drag and throw.
 
-- [`scroll-sequence.html`](https://xzycd.github.io/client-work/nebelmeer/scroll-sequence.html) — the dawn film scrubbed by scroll, 61 frames blended through `shared/scrub-film.js`
-- [`cinematic.html`](https://xzycd.github.io/client-work/nebelmeer/cinematic.html) — the same film full screen; it autoplays unless the visitor prefers reduced motion
-- [`parallax.html`](https://xzycd.github.io/client-work/nebelmeer/parallax.html) — CSS scroll effects; not linked from the index
-- `assets/dawn.mp4` — the 5 s film (0.6 MB); `assets/first.webp` — its first frame; `assets/hero.jpg`/`.webp` — the 4K hero still
+- [`index.html`](https://xzycd.github.io/client-work/nebelmeer/) — live page; the old `scroll-sequence.html`, `cinematic.html` and `parallax.html` redirect here
+- `nebelmeer.js` — the fog shader, the climb and the slope
+- `frames/` — 61 WebP frames of the dawn film
 - `DESIGN-DNA.md`
 
 ### `low-water/`
@@ -101,11 +103,12 @@ the specimen. Sakai is made up.
 - `DESIGN-DNA.md`, `media/look.md`, `media/manifest.json`
 
 ### `shared/`
-- `hand.js` — the spring, throw and rubber-band maths behind Haul, ACID and Low
-  Water: a critically damped spring that can be re-aimed mid-flight, where a
+- `hand.js` — the spring, throw and rubber-band maths behind Field, Haul, Nebelmeer,
+  ACID, Low Water and the city model: a critically damped spring that can be re-aimed mid-flight, where a
   throw comes to rest under scroll friction, and release velocity from the last
   few pointer samples.
-- `scrub-film.js` — the frame loader and canvas painter behind Sakai and Suodis:
+- `scrub-film.js` — the frame loader and canvas painter behind Nebelmeer, Sakai, Suodis
+  and Two Suns:
   loads frames coarse to fine, six at a time, fits them to the screen, blends
   between neighbours and draws the 2400 px still over the first frames of a shot.
 
@@ -131,11 +134,32 @@ sauces and, at the top, pops the bottle's cap. Small Mercy is made up.
 - `mercy.js` — heat, colour, the melt filter, the drips and the dial
 - `DESIGN-DNA.md`
 
+### `vilnius/` and `interactive city/`
+Cities Inside, a model of Vilnius and Klaipėda on a walnut table, lit by one sun
+you drag across the sky. When the sun goes under, the windows light. Fifty real
+places open as short sourced stories in English and Lithuanian. Photos load from
+Wikimedia Commons with their credits.
+
+- [`vilnius/`](https://xzycd.github.io/client-work/vilnius/) — live page, built output
+- `interactive city/` — the Vite source; `npm install && npm run build` there rewrites `vilnius/`
+- `interactive city/public/DESIGN-DNA.md`
+
+### `two-suns/`
+A page that sells websites made in two days. A plaster wall is laid out like a web
+page, and scrolling moves the sun across it: two days pass and the wall builds
+itself into an open shop. Then you carve a business name into the plaster, and the
+link keeps it, so a page can be sent to a firm with its name already on the wall.
+
+- [`index.html`](https://xzycd.github.io/client-work/two-suns/) — live page
+- `suns.js` — the clock, the camera moves, the light readings and the carving
+- `frames/` — 97 WebP frames of one generated 4 s film
+- `DESIGN-DNA.md`, `media/prompts.md`
+
 
 ## Notes
-- Typography loads from Google Fonts (Host Grotesk, Shrikhand, Schibsted Grotesk, Cormorant Garamond, Jost, Archivo, Chivo, Martian Mono, DM Mono, Manrope, Fragment Mono) and Fontshare (Boska, Zodiak).
+- Typography loads from Google Fonts (Anybody, Archivo, Chivo, Fragment Mono, Funnel Display, Funnel Sans, Geologica, Gloock, Hanken Grotesk, Host Grotesk, Instrument Sans, Martian Mono, Petrona, Schibsted Grotesk, Shrikhand, Signika, Spline Sans Mono; the first edition adds Cormorant Garamond, DM Mono and Manrope) and Fontshare (Boska, Sentient, Zodiak).
 - All pages respect `prefers-reduced-motion` and re-compose for mobile.
-- Imagery was generated with an AI image/video model; treat as mockup assets.
+- The films and stills were generated with AI image and video models; treat them as mockup assets. The photos in the city model are real and credited there.
 
 ## Browser tip
 For local `file://` viewing, Chrome is the most permissive with the embedded media.
