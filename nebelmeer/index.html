@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebelmeer · Climb out of the fog</title>
+<meta name="description" content="Nebelmeer is a made-up studio that builds houses above the sea of fog. Scroll to climb from the valley floor through the fog to a house at dawn.">
+<meta name="theme-color" content="#e9e6e0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e9e6e0'/%3E%3Cpath d='M4 9h19l5 5-5 5H4z' fill='%23f5b400'/%3E%3Crect x='4' y='9' width='2' height='20' fill='%231b1a18'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/first.webp">
+<script>
+document.documentElement.classList.replace("no-js", "js");
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("still");
+</script>
+<style>
+:root{
+  --fog:#e9e6e0;--fog-2:#dcd8d0;--ink:#1b1a18;--ink-2:#4a4741;--plate:#f7f5f0;--sign:#f5b400;--post:#8e8b85;
+  --font:"Signika","Segoe UI",system-ui,sans-serif;--edge:clamp(18px,4.5vw,72px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--fog)}
+body{background:var(--fog);color:var(--ink);font:400 17px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+::selection{background:var(--sign);color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Signs: the Wanderweg plate, the arrow plate and the white info plate */
+.plate{display:flex;align-items:baseline;gap:1.2em;background:var(--sign);color:var(--ink);font-weight:600;line-height:1.15;padding:.5em .9em .52em}
+.plate .t{margin-left:auto;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
+.loc{flex-direction:column;align-items:flex-start;gap:.05em;padding:.55em .9em .6em;border:2px solid var(--ink);outline:2px solid var(--sign)}
+.loc b{font-weight:600;font-size:1.18em}
+.loc span{font-weight:400;font-variant-numeric:tabular-nums}
+.dir{padding-right:2.1em;clip-path:polygon(0 0,calc(100% - 1.3em) 0,100% 50%,calc(100% - 1.3em) 100%,0 100%)}
+.dir.left{padding-right:.9em;padding-left:2.1em;clip-path:polygon(1.3em 0,100% 0,100% 100%,1.3em 100%,0 50%)}
+.info{background:var(--plate);color:var(--ink);font-weight:400;line-height:1.35;padding:.6em .9em .65em;font-size:.86em}
+
+.home{position:fixed;z-index:30;top:16px;left:var(--edge);text-decoration:none;font-size:15px}
+.home:hover{background:#ffc51f}
+.home{transition:opacity .5s,visibility .5s}
+.home.away:not(:focus-visible){opacity:0;visibility:hidden}
+.home:focus-visible{outline-offset:4px}
+
+.meter{position:fixed;z-index:30;right:var(--edge);top:16px;display:flex;align-items:baseline;gap:.35em;background:var(--plate);padding:.42em .8em .48em;font-size:15px;transition:opacity .5s}
+.meter b{font-weight:600;font-size:1.35em;font-variant-numeric:tabular-nums;min-width:3.1ch;text-align:right}
+
+/* The climb */
+.stage{position:fixed;inset:0;z-index:0;background:var(--fog);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.film{opacity:0;transition:opacity .6s}
+.film.on{opacity:1}
+.cssfog{position:absolute;left:0;right:0;top:0;height:140%;display:none;background-color:var(--fog);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .6  0 0 0 0 .58  0 0 0 0 .55  0 0 0 -1.4 1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%);will-change:transform}
+.nogl .cssfog{display:block}
+.nogl .fog{display:none}
+
+.intro{position:fixed;z-index:5;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 var(--edge);pointer-events:none}
+.intro h1{font-weight:300;font-size:clamp(3.4rem,13.5vw,13rem);line-height:.9;letter-spacing:-.025em;color:var(--ink);animation:emerge 3.2s cubic-bezier(.2,.6,.2,1) both}
+.intro p{max-width:30ch;margin-top:1.4rem;font-size:clamp(1rem,1.5vw,1.2rem);color:var(--ink-2);animation:emerge 3.2s .9s cubic-bezier(.2,.6,.2,1) both}
+@keyframes emerge{from{opacity:0;filter:blur(14px);letter-spacing:.02em}to{opacity:1;filter:blur(0)}}
+
+.track{position:relative;z-index:10;height:900vh;pointer-events:none}
+.post{position:absolute;right:calc(var(--edge) + 4vw);top:calc(var(--p) * 800vh + 34vh);width:min(330px,calc(100vw - 2 * var(--edge)));display:grid;gap:6px;font-size:16px;pointer-events:auto}
+.post::before{content:"";position:absolute;left:22px;top:12px;width:9px;height:44vh;background:linear-gradient(90deg,#77746e,#a9a6a0 45%,#6d6a64);z-index:-1}
+.post .info{margin-top:4px;max-width:28ch}
+
+/* After the film: the section drawing */
+main{position:relative;z-index:20;background:var(--fog)}
+main::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:28vh;background:linear-gradient(rgba(233,230,224,0),var(--fog));pointer-events:none}
+.slope{padding:clamp(48px,10vh,120px) var(--edge) clamp(40px,8vh,96px)}
+.slope-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,72px);align-items:end;max-width:1500px;margin:0 auto clamp(24px,4vh,48px)}
+.slope h2{font-weight:300;font-size:clamp(2.4rem,6vw,5.6rem);line-height:.95;letter-spacing:-.02em}
+.slope-head p{max-width:42ch;color:var(--ink-2)}
+.status{margin-top:.6em;color:var(--ink);font-weight:500}
+
+.drawing{position:relative;max-width:1500px;margin:0 auto;aspect-ratio:2/1;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.drawing > svg.ground{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.drawing canvas,.fogfill{position:absolute;inset:-2% -2% -2% -2%;width:104%;height:104%;pointer-events:none;display:block}
+.drawing canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.fogfill{display:none;background:var(--fog-2);-webkit-mask-image:linear-gradient(transparent,#000 calc(var(--line) + 2%));mask-image:linear-gradient(transparent calc(var(--line) - 3%),#000 calc(var(--line) + 3%))}
+.nogl .fogfill{display:block}
+.nogl .drawing canvas{display:none}
+.lab{position:absolute;left:0;transform:translateY(-50%);transition:opacity .3s;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;background:var(--fog);padding:0 .4em 0 0}
+.house{position:absolute;width:clamp(46px,5.8vw,92px);transform:translate(-50%,-92%);transition:opacity .8s}
+.house svg{display:block;width:100%;height:auto;overflow:visible}
+.house .win{fill:var(--fog-2);transition:fill .6s}
+.house.up .win{fill:var(--sign)}
+.house:not(.up){opacity:.15}
+.hsign{position:absolute;transform:translate(-100%,-100%);width:max-content;max-width:clamp(170px,19vw,280px);font-size:clamp(13px,1.05vw,15px);z-index:3}
+.hsign::after{content:"";position:absolute;right:14px;top:100%;width:6px;height:var(--stem,40px);background:linear-gradient(90deg,#77746e,#a9a6a0 45%,#6d6a64);z-index:-1}
+.hsign .plate{transition:background-color .6s}
+.hsign .plate > *{transition:opacity .45s}
+.hsign .say{display:block;font-weight:400;margin-top:.35em;line-height:1.3}
+.hsign:not(.up) .plate{background:#d5d1c8;border-color:#aaa69e;outline-color:transparent;min-width:8.5em;min-height:3.2em}
+.hsign:not(.up) .plate > *{display:none}
+.grip{position:absolute;left:0;right:0;height:0;z-index:4;pointer-events:none}
+.grip::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:2px dashed var(--ink)}
+.handle{position:absolute;right:0;top:0;transform:translateY(-50%);pointer-events:auto;font:inherit;font-size:15px;border:0;cursor:grab;touch-action:none;min-height:48px;align-items:center}
+.handle:active{cursor:grabbing}
+.handle .t{font-weight:600}
+.handle .ar{font-weight:400;font-size:1.1em;line-height:1}
+
+.lab.near{opacity:0}
+.legend{display:none;list-style:none;max-width:1500px;margin:22px auto 0;border-top:1px solid var(--ink)}
+.legend li{display:grid;grid-template-columns:7.5em 1fr;gap:.2em 1em;padding:.75em 0;border-bottom:1px solid rgba(27,26,24,.25);transition:color .5s}
+.legend b{font-weight:600}
+.legend .a{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.legend p{grid-column:2;grid-row:1 / span 2}
+.legend li:not(.up){color:#6c6962}
+
+.end{padding:clamp(60px,14vh,160px) var(--edge) clamp(60px,10vh,110px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,6vw,120px);align-items:start;max-width:1500px;margin:0 auto}
+.end .post{position:relative;inset:auto;width:min(360px,100%);font-size:17px}
+.end .post::before{height:calc(100% + 80px)}
+.end a.plate{text-decoration:none}
+.end a.plate:hover{background:#ffc51f}
+.end-copy{max-width:44ch;padding-top:.4em}
+.end-copy p + p{margin-top:1em}
+.end-copy .small{color:var(--ink-2);font-size:.92em}
+
+.still-film{display:none}
+
+@media (max-width:1100px){
+  .hsign .say{display:none}
+  .legend{display:block}
+  .drawing{margin-top:40px}
+}
+@media (max-width:760px){
+  .post{right:auto;left:var(--edge);font-size:15px}
+  .slope-head{grid-template-columns:1fr}
+  .drawing{aspect-ratio:3/4}
+  .hsign{width:auto;min-width:112px;font-size:13px}
+  .hsign .say{display:none}
+  .hsign .plate{padding:.4em .6em .45em;gap:.5em;flex-direction:column;align-items:flex-start}
+  .legend{display:block}
+  .end{grid-template-columns:1fr}
+  .meter{font-size:14px;padding:.3em .7em .34em}
+  .end .post::before{height:calc(100% + 28px)}
+  .end{gap:64px}
+}
+
+/* No script or reduced motion: one still page */
+.no-js .stage,.still .stage,.no-js .meter,.still .meter{display:none}
+.no-js .intro,.still .intro{position:relative;min-height:88vh;background:var(--fog)}
+.no-js .intro h1,.still .intro h1,.no-js .intro p,.still .intro p{animation:none}
+.no-js .still-film,.still .still-film{display:block;margin:0;position:relative}
+.still-film img{display:block;width:100%;height:auto;aspect-ratio:2560/1086;object-fit:cover}
+.no-js .track,.still .track{height:auto;display:flex;flex-wrap:wrap;gap:40px 28px;padding:48px var(--edge) 24px;pointer-events:auto}
+.no-js .post,.still .post{position:relative;right:auto;left:auto;top:auto}
+.no-js .post::before,.still .post::before{height:100%}
+.no-js main::before,.still main::before{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body id="top">
+<a class="plate dir left home" href="../">Index</a>
+
+<div class="stage" aria-hidden="true">
+  <canvas class="film"></canvas>
+  <div class="cssfog"></div>
+  <canvas class="fog"></canvas>
+</div>
+
+<header class="intro">
+  <h1>Nebelmeer</h1>
+  <p>A made-up studio that builds houses above the fog. You start at the valley floor. Scroll to climb.</p>
+</header>
+
+<figure class="still-film">
+  <img src="assets/hero.webp" width="2560" height="1086" alt="A concrete house on a rock ledge at dawn, the valley below it full of fog and the sun coming up behind a ridge.">
+</figure>
+
+<p class="meter" role="status" aria-live="off"><b>640</b> m ü. M.</p>
+
+<div class="track">
+  <div class="post" style="--p:.075">
+    <div class="plate loc"><b>Unterm Nebel</b><span>730 m</span></div>
+    <div class="plate dir"><span>Rüfi</span><span class="t">1 h 10 min</span></div>
+    <div class="plate dir"><span>Nebelgrenze</span><span class="t">2 h 05 min</span></div>
+    <p class="info">Inside the fog. You can see about forty metres.</p>
+  </div>
+  <div class="post" style="--p:.3">
+    <div class="plate loc"><b>Rüfi</b><span>1000 m</span></div>
+    <div class="plate dir"><span>Nebelgrenze</span><span class="t">55 min</span></div>
+    <div class="plate dir"><span>Grat</span><span class="t">2 h 20 min</span></div>
+    <p class="info">Thinner here. The sun shows through as a pale disc.</p>
+  </div>
+  <div class="post" style="--p:.5">
+    <div class="plate loc"><b>Nebelgrenze</b><span>1240 m</span></div>
+    <div class="plate dir"><span>Grat</span><span class="t">1 h 25 min</span></div>
+    <p class="info">The top of the fog. On a still morning it lies flat, like a lake.</p>
+  </div>
+  <div class="post" style="--p:.95">
+    <div class="plate loc"><b>Haus Grat</b><span>1780 m</span></div>
+    <div class="plate dir"><span>Grat</span><span class="t">15 min</span></div>
+    <p class="info">The house in the film. The road ends forty minutes below it.</p>
+  </div>
+</div>
+
+<main>
+  <section class="slope" aria-labelledby="slope-title">
+    <div class="slope-head">
+      <h2 id="slope-title">Where the fog stops</h2>
+      <div>
+        <p>Four houses on one slope, from the valley floor to the ridge. Drag the fog line, or focus it and use the arrow keys. A house under the line sits in grey all morning. A house above it has sun.</p>
+        <p class="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="drawing">
+      <svg class="ground" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <canvas aria-hidden="true"></canvas>
+      <div class="fogfill" aria-hidden="true"></div>
+      <div class="grip"><button class="plate dir handle" type="button" role="slider" aria-label="Fog top" aria-valuemin="600" aria-valuemax="2000" aria-valuenow="1240"><span class="ar" aria-hidden="true">↕</span><span>Nebel bis</span><span class="t">1240 m</span></button></div>
+    </div>
+    <ol class="legend"></ol>
+  </section>
+
+  <section class="end" aria-label="End">
+    <div class="post">
+      <div class="plate loc"><b>Nebelmeer</b><span>1840 m</span></div>
+      <a class="plate dir left" href="#top"><span>Back down into the fog</span><span class="t">2 h 30 min</span></a>
+      <a class="plate dir left" href="../"><span>Index of all pieces</span></a>
+    </div>
+    <div class="end-copy">
+      <p>Nebelmeer is the sea of fog that fills Swiss valleys on still winter mornings. The studio, its four houses and every place named on these signs are made up for this portfolio.</p>
+      <p class="small">The dawn film is generated footage. The fog is drawn live in your browser. Set in Signika, a typeface made for signs.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../shared/hand.js"></script>
+<script src="../shared/scrub-film.js"></script>
+<script src="nebelmeer.js"></script>
+</body>
+</html>

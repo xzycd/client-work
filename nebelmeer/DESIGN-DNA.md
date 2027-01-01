@@ -1,30 +1,51 @@
-# DESIGN DNA — Nebelmeer
+# Nebelmeer
 
-A made-up studio that builds fewer than four houses a year in Valais, above the
-*Nebelmeer*, the sea of fog that fills Swiss valleys on winter mornings. The name
-replaced "Aether" on 2026-11-24: a word for exactly what the film shows, where the
-old one could have named any product.
+A made-up studio that builds houses above the Nebelmeer, the sea of fog that
+fills Swiss valleys on still winter mornings. One page: you start inside the
+fog and climb out of it.
 
-## Look
+## Idea
 
-Kept as it was: near-black `#0e0d0c`, cream `#ede6d8`, one dawn orange
-`#e39a4a` that only touches the italic words. Cormorant Garamond light for
-display, Jost for text, Martian Mono for small capitals. The wordmark is
-spaced capitals at 0.38em.
+Scroll is altitude, 640 to 1840 m ü. M., shown on a plate in the corner. A
+hand-written WebGL shader (domain-warped value noise, lit from the sun side)
+lies over the 61-frame dawn film. For the first stretch it is a flat warm
+white wall. Then it thins, tears, and its top edge sinks below you, and the
+house comes through. That breakthrough takes about three and a half screens of
+scroll on purpose; no captions stand in it. A pointer or finger leaves a trail
+of holes that drift on with inertia and close over 1.5 s.
 
-## What changed on 2026-11-24
+After the film, a drawn section of one slope with four houses. The fog top is
+a line you drag, throw (spring and throw from `shared/hand.js`), click to, or
+move with the arrow, Page and Home/End keys. The same shader fills the
+drawing below the line. Houses under it go grey and their signs go blank.
 
-- The scroll page embedded 71 JPEG frames as base64 (4.4 MB of HTML), and the
-  film page embedded its video (3.0 MB). Nothing showed until all of it arrived.
-  Both now load files: the first frame paints at once, frames arrive coarse to
-  fine through `shared/scrub-film.js` and blend into each other, and the film
-  page streams a 0.6 MB re-encode with the hero still as its poster.
-- The percentage loader, the top progress bar, the frame bar and the kicker
-  labels above the headline are gone.
-- The enquiry link was a mailto to a made-up address; it now opens the film.
-  The footer says the studio is made up.
-- `_tools/build_sequence.py`, which baked the inline pages, is removed.
+## Colour
 
-## Constraint
+Fog `#e9e6e0`, fog shadow `#dcd8d0`, ink `#1b1a18`, second ink `#4a4741`,
+white plate `#f7f5f0`. Signal yellow `#f5b400` is the only accent and it only
+ever appears as a sign: Wanderweg arrow plates, the black-edged location plate,
+the lit windows of houses above the fog.
 
-Every page opens as a plain file.
+## Type
+
+Signika, a typeface drawn for wayfinding, in 300 for the big words and 400 and
+600 on the plates. Nothing else.
+
+## Motion
+
+Scroll is smoothed with a 9/s exponential follow. The fog animates only while
+the film is on screen and the tab is visible; the slope shader only while the
+drawing is on screen. Fog renders at 0.42 to 0.55 of a DPR capped at 2.
+Reduced motion gets one still page: the hero still, the signs in a row, the
+drawing with a static fog fill and instant springs. No WebGL falls back to an
+SVG-turbulence CSS fog that still drops away on scroll.
+
+## Rejected
+
+The old dark page with Cormorant and a gold italic word; three overlapping
+pages (`scroll-sequence.html`, `cinematic.html` and `parallax.html` now
+redirect here); a stats row; a reservation email to a made-up
+address; captions during the breakthrough.
+
+Assets `hero.jpg` and `sequence-end.jpg` stay because `v1/index.html` uses them
+as posters.
