@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="A hand-built model of Vilnius and Klaipėda lit by one sun you move yourself, with sourced stories about 30 places." />
+    <meta name="theme-color" content="#f1e9da" />
+    <title>Cities Inside</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1e9da'/%3E%3Cpath d='M6 24h20v2H6zM9 14h5v10H9zM18 10h5v14h-5z' fill='%231f1812'/%3E%3Cpath d='M8.5 14l3-4 3 4zM17.5 10l3-4 3 4z' fill='%23a63d1b'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..600&family=Petrona:ital,wght@0,400..700;1,400..600&display=swap" />
+    <script src="../shared/hand.js"></script>
+    <script defer src="./assets/index-6Rv_mMig.js"></script>
+    <link rel="stylesheet" href="./assets/style-Cb8sxmGk.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#title-block">Skip the 3D model</a>
+
+    <div id="app" class="app" data-level="city" data-city="vilnius">
+      <header class="bar">
+        <a class="bar-index" href="../" aria-label="Back to the index of pieces"><span aria-hidden="true">&larr;</span> Index</a>
+        <button class="brand" id="brand-home" type="button">Cities Inside</button>
+        <nav id="city-switcher" class="cities" aria-label="Choose a city">
+          <button type="button" data-city-id="vilnius" aria-current="true">Vilnius</button>
+          <button type="button" data-city-id="klaipeda" aria-current="false">Klaipėda</button>
+        </nav>
+        <div class="bar-actions">
+          <button class="bar-link" id="trails-button" type="button">Story trails</button>
+          <button class="bar-link" id="surprise-button" type="button">Random place</button>
+          <button class="bar-link" id="about-button" type="button">About</button>
+          <div id="language-control" class="lang" role="group" aria-label="Language">
+            <button type="button" data-language="en" aria-pressed="true" lang="en">EN</button>
+            <button type="button" data-language="lt" aria-pressed="false" lang="lt">LT</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="viewport" class="viewport" aria-label="Interactive city model">
+        <canvas id="city-canvas" tabindex="-1" aria-label="Three-dimensional model of the city. Use the labelled buttons to explore districts and places."></canvas>
+
+        <div class="sky" id="sky">
+          <svg class="sky-arc" viewBox="0 0 1000 232" preserveAspectRatio="none" aria-hidden="true">
+            <path id="sky-night" class="sky-night" d="" />
+            <path id="sky-day" class="sky-day" d="" />
+            <line class="sky-horizon" x1="0" x2="1000" y1="160" y2="160" />
+          </svg>
+          <button id="sun" class="sun" type="button" role="slider" aria-label="Sun" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
+            <span class="sun-disc" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div id="hotspots" class="hotspots" aria-label="Places on the model"></div>
+
+        <section id="title-block" class="title-block" tabindex="-1" aria-labelledby="intro-title">
+          <div class="tb-cell tb-head">
+            <h1 id="intro-title">A model of Vilnius you light yourself.</h1>
+            <p id="intro-body" class="tb-body"></p>
+          </div>
+          <div class="tb-cell tb-sun">
+            <p id="sun-readout" class="tb-readout" aria-live="polite"></p>
+            <p id="sun-hint" class="tb-hint">Drag the sun, or use the arrow keys.</p>
+          </div>
+          <nav id="district-rail" class="tb-cell legend" aria-label="Districts"></nav>
+          <div class="tb-cell tb-more">
+            <button class="bar-link" id="trails-button-2" type="button">Story trails</button>
+            <button class="bar-link" id="surprise-button-2" type="button">Random place</button>
+            <button class="bar-link" id="about-button-2" type="button">About</button>
+          </div>
+        </section>
+
+        <aside id="story" class="story" tabindex="-1" aria-labelledby="story-title" hidden>
+          <div class="story-top">
+            <button id="panel-back" class="back" type="button"><span aria-hidden="true">&larr;</span> <span id="panel-back-label">Whole city</span></button>
+            <div id="trail-progress" class="trail" hidden>
+              <p><span id="trail-name"></span> <span id="trail-count"></span></p>
+              <div class="trail-actions">
+                <button id="trail-exit" class="bar-link" type="button">Leave trail</button>
+                <button id="trail-next" class="bar-link strong" type="button">Next place</button>
+              </div>
+            </div>
+          </div>
+          <div class="story-scroll">
+            <figure class="story-figure">
+              <div id="story-image-skeleton" class="story-image-skeleton" aria-hidden="true"></div>
+              <img id="story-image" alt="" referrerpolicy="no-referrer" />
+            </figure>
+            <h2 id="story-title">Vilnius</h2>
+            <p id="story-meta" class="story-meta"></p>
+            <p id="story-hook" class="story-hook"></p>
+            <div id="fact-block" class="story-note">
+              <h3 id="fact-label">Worth knowing</h3>
+              <p id="story-fact"></p>
+            </div>
+            <p id="story-body" class="story-body"></p>
+            <div id="look-block" class="story-note">
+              <h3 id="look-label">Look closer</h3>
+              <p id="story-look"></p>
+            </div>
+            <nav id="place-list" class="place-list" aria-label="Places in this district"></nav>
+            <div id="place-pager" class="pager" hidden>
+              <button id="previous-place" class="bar-link" type="button">Previous</button>
+              <button id="next-place" class="bar-link" type="button">Next</button>
+            </div>
+            <footer class="story-foot">
+              <a id="story-source" href="#" target="_blank" rel="noreferrer">Read the source</a>
+              <p><a id="image-source" href="#" target="_blank" rel="noreferrer">Photo</a> <span id="image-credit"></span></p>
+            </footer>
+          </div>
+        </aside>
+
+        <p id="live-status" class="sr-only" aria-live="polite"></p>
+      </main>
+
+      <dialog id="trails-dialog" class="sheet" aria-labelledby="trails-title">
+        <div class="sheet-head">
+          <h2 id="trails-title">Follow one thread through the city.</h2>
+          <button class="bar-link" data-close-dialog="trails-dialog" type="button">Close</button>
+        </div>
+        <div id="trail-options" class="trail-options"></div>
+      </dialog>
+
+      <dialog id="about-dialog" class="sheet" aria-labelledby="about-title">
+        <div class="sheet-head">
+          <h2 id="about-title">Curated for the story, sourced for the facts.</h2>
+          <button class="bar-link" data-close-dialog="about-dialog" type="button">Close</button>
+        </div>
+        <div class="about-copy"><p></p><p></p><p></p><p></p></div>
+      </dialog>
+
+      <div id="webgl-error" class="webgl-error" hidden>
+        <div>
+          <h2 id="webgl-title">The 3D model could not start.</h2>
+          <p id="webgl-fallback-copy">Choose a district to read its stories without it.</p>
+          <nav id="fallback-districts" aria-label="Districts"></nav>
+        </div>
+      </div>
+    </div>
+
+    <noscript><p class="noscript">This model needs JavaScript.</p></noscript>
+  </body>
+</html>

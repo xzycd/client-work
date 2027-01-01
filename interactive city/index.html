@@ -3,258 +3,139 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta
-      name="description"
-      content="Explore Vilnius and Klaipėda as living 3D story maps, from whole-city models to surprising histories hidden in individual places."
-    />
-    <meta name="theme-color" content="#10120f" />
-    <meta property="og:title" content="Cities Inside - A living Lithuanian atlas" />
-    <meta
-      property="og:description"
-      content="Two continuous 3D journeys through the places and stories that make Vilnius and Klaipėda difficult to stop exploring."
-    />
+    <meta name="description" content="A hand-built model of Vilnius and Klaipėda lit by one sun you move yourself, with sourced stories about 30 places." />
+    <meta name="theme-color" content="#f1e9da" />
     <title>Cities Inside</title>
-    <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1e9da'/%3E%3Cpath d='M6 24h20v2H6zM9 14h5v10H9zM18 10h5v14h-5z' fill='%231f1812'/%3E%3Cpath d='M8.5 14l3-4 3 4zM17.5 10l3-4 3 4z' fill='%23a63d1b'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..600&family=Petrona:ital,wght@0,400..700;1,400..600&display=swap" />
+    <script src="../shared/hand.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#story-panel">Skip the 3D scene</a>
+    <a class="skip-link" href="#title-block">Skip the 3D model</a>
 
-    <div id="app" class="app is-loading" data-level="city" data-city="vilnius">
-      <div id="loading-screen" class="loading-screen" aria-live="polite">
-        <div id="loading-mark" class="loading-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" role="presentation">
-            <path class="atlas-orbit" d="M9 25.5c5.2-10.9 15.3-16.8 26.4-12.7 5.3 2 6.1 7.9 2.5 11.4-4.8 4.6-13.1-1.5-19.8 2.4-4.7 2.7-4.9 8.3-1 12" />
-            <path class="atlas-river" d="M31 5.5c-8.7 7.1-10.2 13.3-5.4 18.7 4.9 5.5 4.1 11.5-2.2 18.3" />
-            <circle class="atlas-point atlas-point-north" cx="31" cy="5.5" r="2.3" />
-            <circle class="atlas-point atlas-point-south" cx="23.4" cy="42.5" r="2.3" />
+    <div id="app" class="app" data-level="city" data-city="vilnius">
+      <header class="bar">
+        <a class="bar-index" href="../" aria-label="Back to the index of pieces"><span aria-hidden="true">&larr;</span> Index</a>
+        <button class="brand" id="brand-home" type="button">Cities Inside</button>
+        <nav id="city-switcher" class="cities" aria-label="Choose a city">
+          <button type="button" data-city-id="vilnius" aria-current="true">Vilnius</button>
+          <button type="button" data-city-id="klaipeda" aria-current="false">Klaipėda</button>
+        </nav>
+        <div class="bar-actions">
+          <button class="bar-link" id="trails-button" type="button">Story trails</button>
+          <button class="bar-link" id="surprise-button" type="button">Random place</button>
+          <button class="bar-link" id="about-button" type="button">About</button>
+          <div id="language-control" class="lang" role="group" aria-label="Language">
+            <button type="button" data-language="en" aria-pressed="true" lang="en">EN</button>
+            <button type="button" data-language="lt" aria-pressed="false" lang="lt">LT</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="viewport" class="viewport" aria-label="Interactive city model">
+        <canvas id="city-canvas" tabindex="-1" aria-label="Three-dimensional model of the city. Use the labelled buttons to explore districts and places."></canvas>
+
+        <div class="sky" id="sky">
+          <svg class="sky-arc" viewBox="0 0 1000 232" preserveAspectRatio="none" aria-hidden="true">
+            <path id="sky-night" class="sky-night" d="" />
+            <path id="sky-day" class="sky-day" d="" />
+            <line class="sky-horizon" x1="0" x2="1000" y1="160" y2="160" />
           </svg>
-        </div>
-        <div class="loading-copy">
-          <p id="loading-city-label">Assembling Vilnius</p>
-          <p id="loading-status">Laying out the river</p>
-        </div>
-        <div class="loading-track" aria-hidden="true">
-          <span id="loading-progress"></span>
-        </div>
-      </div>
-
-      <main id="viewport" class="viewport" aria-label="Interactive city explorer">
-        <canvas
-          id="city-canvas"
-          tabindex="-1"
-          aria-label="Interactive three-dimensional city model. Use the labeled buttons to explore districts and places."
-        ></canvas>
-        <div class="scene-wash" aria-hidden="true"></div>
-        <div class="scene-grid" aria-hidden="true"></div>
-        <div class="scene-grain" aria-hidden="true"></div>
-
-        <header class="topbar">
-          <button class="brand" id="brand-home" type="button" aria-label="Return to the whole city">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 48 48" role="presentation">
-                <path class="atlas-orbit" d="M9 25.5c5.2-10.9 15.3-16.8 26.4-12.7 5.3 2 6.1 7.9 2.5 11.4-4.8 4.6-13.1-1.5-19.8 2.4-4.7 2.7-4.9 8.3-1 12" />
-                <path class="atlas-river" d="M31 5.5c-8.7 7.1-10.2 13.3-5.4 18.7 4.9 5.5 4.1 11.5-2.2 18.3" />
-                <circle class="atlas-point atlas-point-north" cx="31" cy="5.5" r="2.3" />
-                <circle class="atlas-point atlas-point-south" cx="23.4" cy="42.5" r="2.3" />
-              </svg>
-            </span>
-            <span class="brand-name">Cities Inside</span>
+          <button id="sun" class="sun" type="button" role="slider" aria-label="Sun" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
+            <span class="sun-disc" aria-hidden="true"></span>
           </button>
+        </div>
 
-          <nav id="city-switcher" class="city-switcher" aria-label="Choose a city">
-            <button type="button" data-city-id="vilnius" aria-current="true">
-              <span>Vilnius</span>
-              <small>Inland</small>
-            </button>
-            <button type="button" data-city-id="klaipeda" aria-current="false">
-              <span>Klaipėda</span>
-              <small>Seaside</small>
-            </button>
-          </nav>
+        <div id="hotspots" class="hotspots" aria-label="Places on the model"></div>
 
-          <nav class="breadcrumbs" aria-label="Current exploration level">
-            <button id="crumb-city" type="button" aria-current="page">City</button>
-            <span class="crumb-separator" aria-hidden="true">/</span>
-            <button id="crumb-district" type="button" disabled>District</button>
-            <span class="crumb-separator" aria-hidden="true">/</span>
-            <button id="crumb-place" type="button" disabled>Place</button>
-          </nav>
-
-          <div class="top-actions">
-            <button class="text-button surprise-button" id="surprise-button" type="button">
-              Take me somewhere
-            </button>
-            <button class="text-button" id="trails-button" type="button">Story trails</button>
-            <button class="text-button optional-action" id="about-button" type="button">About</button>
-            <div id="language-control" class="language-control" role="group" aria-label="Language">
-              <span class="language-thumb" aria-hidden="true"></span>
-              <button type="button" data-language="en" aria-pressed="true">EN</button>
-              <button type="button" data-language="lt" aria-pressed="false">LT</button>
-            </div>
-            <button class="theme-button" id="theme-button" type="button" aria-label="Switch to day theme">
-              <span class="theme-glyph" aria-hidden="true">
-                <span></span>
-              </span>
-              <span id="theme-label">Night</span>
-            </button>
+        <section id="title-block" class="title-block" tabindex="-1" aria-labelledby="intro-title">
+          <div class="tb-cell tb-head">
+            <h1 id="intro-title">A model of Vilnius you light yourself.</h1>
+            <p id="intro-body" class="tb-body"></p>
           </div>
-        </header>
-
-        <section id="intro" class="intro" aria-labelledby="intro-title">
-          <div class="intro-copy">
-            <p id="intro-eyebrow" class="intro-eyebrow">A living city atlas</p>
-            <h1 id="intro-title">Every street has a trapdoor.</h1>
-            <p id="intro-body" class="intro-body">
-              Move from skyline to street story without leaving the scene.
-            </p>
-            <div class="intro-actions">
-              <button class="primary-button" id="enter-button" type="button">Enter Vilnius</button>
-              <button class="secondary-button" id="intro-trail-button" type="button">Choose a trail</button>
-            </div>
+          <div class="tb-cell tb-sun">
+            <p id="sun-readout" class="tb-readout" aria-live="polite"></p>
+            <p id="sun-hint" class="tb-hint">Drag the sun, or use the arrow keys.</p>
           </div>
-
-          <div class="intro-side">
-            <p id="intro-count" class="intro-count">7 districts<br />30 places<br />1 continuous city</p>
-            <div class="intro-fact" aria-live="polite">
-              <span id="intro-fact-index">01</span>
-              <p id="intro-fact-text">A howling iron wolf anchors the city's founding legend.</p>
-            </div>
+          <nav id="district-rail" class="tb-cell legend" aria-label="Districts"></nav>
+          <div class="tb-cell tb-more">
+            <button class="bar-link" id="trails-button-2" type="button">Story trails</button>
+            <button class="bar-link" id="surprise-button-2" type="button">Random place</button>
+            <button class="bar-link" id="about-button-2" type="button">About</button>
           </div>
         </section>
 
-        <div id="hotspots" class="hotspots" aria-label="Places visible in the city"></div>
-
-        <section id="trail-progress" class="trail-progress" hidden aria-live="polite">
-          <div>
-            <span id="trail-count">1 / 6</span>
-            <strong id="trail-name">Story trail</strong>
-          </div>
-          <div class="trail-progress-actions">
-            <button id="trail-exit" type="button">Exit trail</button>
-            <button id="trail-next" type="button">Next place</button>
-          </div>
-        </section>
-
-        <aside id="story-panel" class="story-panel" tabindex="-1" aria-live="polite">
-          <div class="story-media">
-            <div id="story-image-skeleton" class="story-image-skeleton" aria-hidden="true"></div>
-            <img id="story-image" alt="" />
-            <button id="panel-back" class="panel-back" type="button">Back</button>
-            <span id="story-level" class="story-level">City view</span>
-          </div>
-
-          <div class="story-scroll">
-            <div class="story-heading">
-              <div>
-                <p id="story-local-name" class="story-local-name">Vilnius</p>
-                <h2 id="story-title">Vilnius</h2>
+        <aside id="story" class="story" tabindex="-1" aria-labelledby="story-title" hidden>
+          <div class="story-top">
+            <button id="panel-back" class="back" type="button"><span aria-hidden="true">&larr;</span> <span id="panel-back-label">Whole city</span></button>
+            <div id="trail-progress" class="trail" hidden>
+              <p><span id="trail-name"></span> <span id="trail-count"></span></p>
+              <div class="trail-actions">
+                <button id="trail-exit" class="bar-link" type="button">Leave trail</button>
+                <button id="trail-next" class="bar-link strong" type="button">Next place</button>
               </div>
-              <p id="story-position" class="story-position">54.6872° N<br />25.2797° E</p>
             </div>
-
+          </div>
+          <div class="story-scroll">
+            <figure class="story-figure">
+              <div id="story-image-skeleton" class="story-image-skeleton" aria-hidden="true"></div>
+              <img id="story-image" alt="" referrerpolicy="no-referrer" />
+            </figure>
+            <h2 id="story-title">Vilnius</h2>
+            <p id="story-meta" class="story-meta"></p>
             <p id="story-hook" class="story-hook"></p>
-
-            <div id="fact-block" class="fact-block">
-              <span>Worth knowing</span>
+            <div id="fact-block" class="story-note">
+              <h3 id="fact-label">Worth knowing</h3>
               <p id="story-fact"></p>
             </div>
-
             <p id="story-body" class="story-body"></p>
-
-            <div id="look-block" class="look-block">
-              <span>Look closer</span>
+            <div id="look-block" class="story-note">
+              <h3 id="look-label">Look closer</h3>
               <p id="story-look"></p>
             </div>
-
-            <div id="quick-facts" class="quick-facts"></div>
-
             <nav id="place-list" class="place-list" aria-label="Places in this district"></nav>
-
-            <footer class="story-footer">
-              <div class="source-links">
-                <a id="story-source" href="#" target="_blank" rel="noreferrer">Read the source</a>
-                <a id="image-source" href="#" target="_blank" rel="noreferrer">Image credit</a>
-              </div>
-              <p id="image-credit" class="image-credit"></p>
-              <div id="place-pager" class="place-pager" hidden>
-                <button id="previous-place" type="button">Previous</button>
-                <button id="next-place" type="button">Next</button>
-              </div>
+            <div id="place-pager" class="pager" hidden>
+              <button id="previous-place" class="bar-link" type="button">Previous</button>
+              <button id="next-place" class="bar-link" type="button">Next</button>
+            </div>
+            <footer class="story-foot">
+              <a id="story-source" href="#" target="_blank" rel="noreferrer">Read the source</a>
+              <p><a id="image-source" href="#" target="_blank" rel="noreferrer">Photo</a> <span id="image-credit"></span></p>
             </footer>
           </div>
         </aside>
 
-        <nav id="district-rail" class="district-rail" aria-label="Vilnius districts"></nav>
-
-        <div id="city-transition" class="city-transition" aria-hidden="true">
-          <div class="city-transition-band"></div>
-          <div class="city-transition-band"></div>
-          <div class="city-transition-band"></div>
-          <p id="city-transition-label">Crossing Lithuania</p>
-        </div>
-
-        <div id="coach" class="coach" hidden>
-          <p><strong>Drag</strong> to orbit</p>
-          <p><strong>Pinch or wheel</strong> to zoom</p>
-          <p><strong>Tap a label</strong> to go closer</p>
-          <button id="coach-close" type="button">Got it</button>
-        </div>
-
-        <p id="live-status" class="sr-only" aria-live="assertive"></p>
+        <p id="live-status" class="sr-only" aria-live="polite"></p>
       </main>
 
-      <dialog id="trails-dialog" class="modal trails-dialog" aria-labelledby="trails-title">
-        <div class="modal-header">
-          <div>
-            <p>Curated routes</p>
-            <h2 id="trails-title">Follow a thread through the city.</h2>
-          </div>
-          <button class="modal-close" data-close-dialog="trails-dialog" type="button">Close</button>
+      <dialog id="trails-dialog" class="sheet" aria-labelledby="trails-title">
+        <div class="sheet-head">
+          <h2 id="trails-title">Follow one thread through the city.</h2>
+          <button class="bar-link" data-close-dialog="trails-dialog" type="button">Close</button>
         </div>
         <div id="trail-options" class="trail-options"></div>
       </dialog>
 
-      <dialog id="about-dialog" class="modal about-dialog" aria-labelledby="about-title">
-        <div class="modal-header">
-          <div>
-            <p>How this atlas works</p>
-            <h2 id="about-title">Curated for the story, sourced for the facts.</h2>
-          </div>
-          <button class="modal-close" data-close-dialog="about-dialog" type="button">Close</button>
+      <dialog id="about-dialog" class="sheet" aria-labelledby="about-title">
+        <div class="sheet-head">
+          <h2 id="about-title">Curated for the story, sourced for the facts.</h2>
+          <button class="bar-link" data-close-dialog="about-dialog" type="button">Close</button>
         </div>
-        <div class="about-copy">
-          <p>
-            Every story is condensed from the linked Wikipedia article or an official city and museum source.
-            Dates and names stay factual; the writing is edited for the detail you would actually retell.
-          </p>
-          <p>
-            The 3D city is an interpretive model based on real coordinates. It gives you spatial bearings,
-            not survey-grade building geometry. Photography comes from Wikimedia Commons with creator and
-            license shown on each story.
-          </p>
-          <p>
-            Vilnius and Klaipėda have more histories than one atlas can hold. This edition favors places
-            where architecture, memory, infrastructure, and reinvention collide.
-          </p>
-        </div>
+        <div class="about-copy"><p></p><p></p><p></p><p></p></div>
       </dialog>
 
       <div id="webgl-error" class="webgl-error" hidden>
         <div>
-          <p>3D view unavailable</p>
-          <h2>The stories still work.</h2>
-          <p id="webgl-fallback-copy">Choose any district below to explore without the WebGL scene.</p>
-          <nav id="fallback-districts" aria-label="District list"></nav>
+          <h2 id="webgl-title">The 3D model could not start.</h2>
+          <p id="webgl-fallback-copy">Choose a district to read its stories without it.</p>
+          <nav id="fallback-districts" aria-label="Districts"></nav>
         </div>
       </div>
     </div>
 
-    <noscript>
-      <div class="noscript-message">
-        This experience needs JavaScript to move through the 3D city and reveal its stories.
-      </div>
-    </noscript>
-
+    <noscript><p class="noscript">This model needs JavaScript.</p></noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
