@@ -64,6 +64,7 @@ a{color:inherit}
 
 .cap{position:fixed;z-index:3;left:var(--edge);bottom:calc(var(--edge) + 4vh);width:min(27rem, calc(100vw - 2*var(--edge) - 7rem));pointer-events:none}
 .cap > *{clip-path:inset(0 0 100% 0);transform:translateY(.9em);transition:clip-path .55s var(--ease), transform .55s var(--ease)}
+.cap > h2{transform:translateY(.2em)}
 .cap.on > *{clip-path:inset(-.2em -1em -.3em 0);transform:none;transition-duration:1s}
 .cap.on > :nth-child(2){transition-delay:.12s}
 .cap h2 sup{margin-left:.45em;font:500 11px/1 var(--text);letter-spacing:.08em;vertical-align:top;color:var(--lamp)}

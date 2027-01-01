@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Suns · A website in two days</title>
+<meta name="description" content="A plaster wall turns into a shopfront while two suns cross it. Scroll moves the light. Websites for small firms, made in two days.">
+<meta name="theme-color" content="#d0bfae">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d0bfae'/%3E%3Ccircle cx='10' cy='16' r='6' fill='%23d9610f'/%3E%3Ccircle cx='22' cy='16' r='6' fill='%23d9610f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/first.webp">
+<style>
+:root{--wall:#d0bfae;--dark:#2a1c12;--light:#fff8ee;--sun:#d9610f;--ink:var(--dark);--edge:clamp(18px,2.4vw,40px);--wide:"Anybody",sans-serif;--text:"Instrument Sans",sans-serif}
+*{box-sizing:border-box;margin:0}
+html{background:var(--wall)}
+body{color:var(--dark);font:500 17px/1.45 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a,button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+.stage{position:fixed;inset:0;overflow:hidden;background:var(--ground,var(--wall))}
+.film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.track{height:900vh}
+.on-wall{position:absolute;left:calc(var(--x) + var(--u)*var(--w));top:calc(var(--y) + var(--v)*var(--h));width:calc(var(--du)*var(--w));height:calc(var(--dv)*var(--h))}
+
+.index{position:absolute;left:var(--edge);top:20px;z-index:4;color:var(--ink);font-weight:600;font-size:15px;text-underline-offset:.25em;transition:color .3s}
+.sun{position:absolute;z-index:3;left:0;top:0;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--sun);will-change:transform}
+
+.open{position:absolute;z-index:2;left:max(var(--edge), calc(var(--x) + .1*var(--w)));right:var(--edge);top:15%;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,transparent calc(var(--gone)*130% - 30%),#000 calc(var(--gone)*130%));mask:linear-gradient(90deg,transparent calc(var(--gone)*130% - 30%),#000 calc(var(--gone)*130%))}
+.open h1{padding:.3em .05em .1em 0;font:900 var(--open,clamp(3rem,10.6vw,12.5rem))/.9 var(--wide);font-stretch:130%;letter-spacing:-.035em;max-width:9em;text-wrap:balance;color:#8d7965;text-shadow:-.012em -.014em .012em rgba(50,30,15,.75),.012em .014em .01em rgba(255,248,236,.85)}
+.open p{margin-top:1.6em;font-size:clamp(1.05rem,1.3vw,1.35rem);max-width:30ch}
+
+.hint-low{display:none;position:absolute;left:var(--edge);z-index:2;font-size:1.25rem;font-weight:700;transition:opacity .4s}
+
+.panel{z-index:2;display:grid;align-items:center;container-type:size;opacity:0;transition:opacity .5s}
+.panel.on{opacity:1}
+.carved{grid-area:1/1;width:100%;padding:0 5%;border:0;background:none;text-align:left;font:850 var(--fit,20cqh)/.92 var(--wide);font-stretch:var(--stretch,115%);letter-spacing:-.02em;color:var(--cut,#7d6a57);text-shadow:-.014em -.018em .014em rgba(38,22,10,.8),.014em .018em .012em rgba(255,246,232,var(--lit,.8))}
+.carved[hidden]{display:none}
+input.carved{outline:0;caret-color:var(--sun)}
+input.carved::placeholder{color:#9b8874;opacity:1;text-shadow:none}
+.panel:focus-within::after{content:"";position:absolute;inset:6px;border:3px solid var(--sun);pointer-events:none}
+
+.press{z-index:3;white-space:nowrap;border:0;background:none;cursor:pointer;border-radius:999px;font:750 clamp(15px,calc(.0125*var(--w)),24px)/1 var(--wide);font-stretch:110%;letter-spacing:-.005em;color:var(--dark);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.press.on{opacity:1;visibility:visible}
+.press::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:url(img/last.webp) calc(-1*var(--u)*var(--w)) calc(-1*var(--v)*var(--h))/var(--w) var(--h);transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
+.press{isolation:isolate}
+.press:hover::before{filter:brightness(1.07)}
+.press:active::before,.press[aria-expanded=true]::before{transform:translate(2px,3px) scale(.985);filter:brightness(.93)}
+.press:active span{display:inline-block;transform:translate(2px,3px)}
+
+.side{position:absolute;z-index:2;right:var(--edge);left:max(calc(var(--x) + .79*var(--w)), 66vw);top:calc(var(--y) + .33*var(--h));color:var(--ink);transition:color .25s,opacity .4s}
+.side.waiting{opacity:0}
+.clock{display:block;font:800 clamp(2.6rem,5.2vw,6.4rem)/.9 var(--wide);font-stretch:70%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.day{display:block;font-weight:600;font-size:clamp(1rem,1.25vw,1.3rem);margin-bottom:.35em}
+.says{position:relative;margin-top:1.1em;font-weight:700;font-size:clamp(1.17rem,1.3vw,1.35rem);line-height:1.32}
+.says li{list-style:none;position:absolute;inset:0 0 auto;max-width:21ch;text-wrap:balance;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.says{padding:0}
+.says li.on{opacity:1;transform:none}
+.price{font:850 clamp(2rem,4vw,5rem)/.9 var(--wide);font-stretch:95%;letter-spacing:-.03em;display:block;margin-bottom:.22em}
+.share{margin-top:.9em;background:none;border:0;border-bottom:2px solid var(--sun);padding:0 0 2px;cursor:pointer;text-align:left}
+.share[hidden]{display:none}
+
+.foot{position:absolute;z-index:2;left:max(var(--edge), calc(var(--x) + .106*var(--w)));bottom:max(10px,env(safe-area-inset-bottom));font-size:14px;color:var(--dark);opacity:0;transition:opacity .4s}
+.foot.on{opacity:1}
+
+@media (max-aspect-ratio:11/10){
+  .film{height:var(--fh)}
+  .stage::after{content:"";position:absolute;left:0;right:0;top:calc(var(--fh) - 1px);bottom:0;background:var(--ground,var(--wall))}
+  .open{top:8%;left:var(--edge)}
+  .open h1{font-size:var(--open,clamp(3rem,16.5vw,9rem));font-stretch:100%}
+  .open p{display:none}
+  .hint-low{display:block;bottom:max(28px,env(safe-area-inset-bottom))}
+  .side{left:var(--edge);top:calc(var(--fh) + 22px);color:var(--under)}
+  .side .clock{font-size:clamp(3.4rem,20vw,8rem)}
+  .says{font-size:1.25rem;margin-top:.8em}
+  .says li{max-width:30ch}
+  .side.waiting{opacity:1}
+  .side.waiting .says{visibility:hidden}
+  .price{font-size:clamp(2.6rem,13vw,5rem)}
+  .press{font-size:calc(.0168*var(--w))}
+  .foot{left:var(--edge);right:var(--edge);font-size:13px}
+}
+@media (max-aspect-ratio:11/10) and (max-height:700px){.side .clock{font-size:2.6rem}.foot{display:none}}
+
+.still .track{height:0}
+.still .stage{position:relative;height:100svh}
+.still .open,.still .sun,.still .hint-low{display:none}
+.steps{display:none}
+.still .steps{display:block;max-width:60ch;padding:56px var(--edge) 80px;font-size:1.15rem}
+.steps dt{font:750 1.3rem/1.1 var(--wide);margin-top:1.4em}
+.steps dd{margin:.3em 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="stage">
+  <canvas class="film" role="img" aria-label="A bare plaster wall. Over two days a ledge, a panel, a button, three windows and a door grow out of it, laid out like a web page. On the third morning the door is open and the lamps are on."></canvas>
+  <a class="index" href="../">← Index</a>
+  <i class="sun" aria-hidden="true"></i>
+
+  <div class="open" data-open>
+    <h1 data-title>Monday it’s a wall.</h1>
+    <p class="hint">Scroll to move the sun.</p>
+  </div>
+  <p class="hint hint-low" data-hint aria-hidden="true">Scroll to move the sun.</p>
+
+  <div class="panel on-wall" style="--u:.1095;--v:.281;--du:.387;--dv:.256" data-panel>
+    <p class="carved" data-headline>Wednesday<br>you’re open.</p>
+    <input class="carved" data-name hidden maxlength="26" aria-label="Your business name, carved into the wall" placeholder="Your name" autocomplete="organization" spellcheck="false" enterkeyhint="done">
+  </div>
+  <button class="press on-wall" style="--u:.1908;--v:.5735;--du:.2255;--dv:.097" type="button" data-press><span data-press-label>Put your name on it</span></button>
+
+  <div class="side" data-side>
+    <span class="day" data-day>Monday</span>
+    <time class="clock" data-clock>9:00</time>
+    <ol class="says">
+      <li data-a="1" data-b="15">You tell me what you sell and who calls you.</li>
+      <li data-a="18" data-b="35">The first version is up. You can open it on your phone.</li>
+      <li data-a="41" data-b="57">Your words and your prices go in.</li>
+      <li data-a="59" data-b="76">Your photos are in and the phone number works.</li>
+      <li data-a="78" data-b="88">I check it on real phones and fix what’s off.</li>
+      <li data-a="91" data-b="97"><b class="price">€690</b>plus VAT, for a website made in two days.<br><button class="share" type="button" data-share hidden>Copy the link with this name</button></li>
+    </ol>
+  </div>
+
+  <p class="foot" data-foot>The film is generated. The rest is live HTML.</p>
+</div>
+<div class="track" aria-hidden="true"></div>
+<dl class="steps">
+  <dt>Monday 9:00</dt><dd>You tell me what you sell and who calls you.</dd>
+  <dt>Monday 18:00</dt><dd>The first version is up. You can open it on your phone.</dd>
+  <dt>Tuesday 18:00</dt><dd>Your photos are in and the phone number works.</dd>
+  <dt>Wednesday 9:00</dt><dd>You’re open.</dd>
+</dl>
+</main>
+<script src="../shared/scrub-film.js"></script>
+<script src="suns.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # DESIGN DNA — the index
 
-The root page (`index.html`, `landing.css`, `landing.js`). It shows eight pieces
+The root page (`index.html`, `landing.css`, `landing.js`). It shows ten pieces
 and should look like none of them.
 
 ## What it replaced, and why
@@ -21,8 +21,10 @@ shows them, and gets out of the way on click.
     --ink-2   #3f3f3b    7.47 : 1
     --ink-3   #585854    5.05 : 1   smallest text, still AA
 
-There is no accent. ACID is `#D6FF00`, FIELD has an orange rim light, HAUL
-has one magenta, Low Water has a buoy orange, Sakai is amber, Suodis has one lit window and Small Mercy is chilli red. Any accent on the index would argue with one of them. Grey is
+There is no accent. ACID is `#D6FF00`, FIELD has the blue steel turns when heated, HAUL
+has one magenta, Low Water has a buoy orange, Sakai is amber, Suodis has one lit window, Small Mercy is chilli red,
+Nebelmeer has signal-yellow trail signs, Cities Inside has terracotta roofs and Two
+Suns has its sun. Any accent on the index would argue with one of them. Grey is
 the one ground all of them read cleanly on, and it is the only choice that makes
 the colophon line true: the only colour on the page is the work's own.
 
@@ -40,34 +42,35 @@ Neither font appears in any of the pieces, so the index never looks like
 one more piece.
 
 The statement is a sentence that doubles as the index. Each of its terms
-("an instrument", "two films") carries the number of its plate as a small
+("a wire you play", "a fly in amber") carries the number of its plate as a small
 superscript. Hovering a term opens that plate, and the open plate underlines its
 term, so the sentence and the strip always show the same piece. On touch screens
 the terms stay plain, because nothing there can hover. The statement was cut down
 to three lines at desktop sizes (2026-09-24, capped at 3.2rem) so the strip gets
 the height back. With a longer list of terms it needed a smaller size to stay at three
 lines from 1280px up (2026-11-24: `0.8rem + 1.95vw`, capped at 2.9rem, measure
-29em). With eight terms it runs to four lines at most widths; shrinking it again
-made it too weak, so it stays at four until the index is rebuilt. Its weight is 300, and 340 under 720px, where Boska's hairlines
+29em). With ten terms it runs to five lines at most widths; shrinking it again
+made it too weak, so it stays at five until the index is rebuilt. Its weight is 300, and 340 under 720px, where Boska's hairlines
 thin out on 1× screens. Title tracking stops at `-0.012em`, because anything tighter
 makes the "Fi" in *Field* collide.
 
 ## The mark is the index
 
-The logo is eight bars, and one of them is wide. It is the strip in miniature:
+The logo is ten bars, and one of them is wide. It is the strip in miniature:
 the wide bar is whichever piece is open or in view, and the header repeats that
-piece's number and name. The favicon is the same eight bars with the first one
+piece's number and name. The favicon is the same ten bars with the first one
 open. There is no separate logotype to maintain.
 
 ## The strip
 
-The first screen is eight plates in a row. One is open (`flex-grow: 3.6`); the
+The first screen is ten plates in a row. One is open (`flex-grow: 3.6`); the
 others stay narrow and slightly desaturated. With a fine pointer the strip
 cycles every 3.6 s until someone hovers or focuses a plate, then hands control
 over, and it resumes when they leave. On a phone it becomes a swipe row of
 equal plates with scroll snap, because opening on hover makes no sense there.
 
-The plates are the pieces themselves: real stills for FIELD, Nebelmeer, Sakai and Suodis,
+The plates are the pieces themselves: real stills for FIELD, Nebelmeer, Sakai, Suodis,
+Cities Inside and Two Suns,
 CSS-drawn HAUL, ACID and Low Water set in the same faces those
 pages use (Archivo, Chivo, Zodiak), and Small Mercy's melted name as inline SVG. A
 plate caption drops its name when the plate is too narrow to hold it cleanly,
@@ -136,5 +139,5 @@ and its floor were fixed:
 
 ## Constraint
 
-Every piece, the index included, opens as a plain file with no build step and
-no server.
+Every piece, the index included, opens as a plain file with no server. Cities
+Inside is the one piece with a build step, and its built copy is committed.

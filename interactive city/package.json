@@ -10,8 +10,6 @@
     "check": "node --check src/main.js && node --check src/city-scene.js && node --check src/data.js"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.2.6",
-    "@fontsource-variable/manrope": "^5.2.6",
     "three": "^0.178.0"
   },
   "devDependencies": {

@@ -762,11 +762,11 @@ const VILNIUS_DISTRICTS = [
     sourceLabel: "Karoliniškės on Wikipedia",
     sourceUrl: wiki("Karolini%C5%A1k%C4%97s"),
     photo: photo(
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Vilnius_TV_Tower_reflected_in_a_puddle_at_Lazdynai.jpg/1280px-Vilnius_TV_Tower_reflected_in_a_puddle_at_Lazdynai.jpg",
-      "Vilnius TV Tower reflected in a puddle at Lazdynai.jpg",
-      "Illustr",
-      "CC BY-SA 4.0",
-      "Vilnius TV Tower reflected in rainwater",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Lazdynai_-_panoramio.jpg/1280px-Lazdynai_-_panoramio.jpg",
+      "Lazdynai - panoramio.jpg",
+      "Darius Smalskys",
+      "CC BY-SA 3.0",
+      "The TV tower above the housing blocks of Lazdynai",
     ),
     landmarks: [
       {
@@ -779,15 +779,15 @@ const VILNIUS_DISTRICTS = [
           "For the 2011 European Basketball Championship, the 326.5-metre tower became a giant hoop with a 35-metre rim, a 40-metre net, and 545 lights.",
         story:
           "The playful scale sits beside a grave history. On 13 January 1991, unarmed civilians defended the tower from Soviet forces. Fourteen civilians died during the wider attack and hundreds were injured.",
-        lookFor: "The observation platform rotates once every 45 minutes, 165 metres above the ground.",
+        lookFor: "The Paukščių takas restaurant, 165 metres up, turns a full circle every hour.",
         sourceLabel: "Wikipedia: Vilnius TV Tower",
         sourceUrl: wiki("Vilnius_TV_Tower"),
         photo: photo(
-          "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Vilnius_TV_Tower_reflected_in_a_puddle_at_Lazdynai.jpg/1280px-Vilnius_TV_Tower_reflected_in_a_puddle_at_Lazdynai.jpg",
-          "Vilnius TV Tower reflected in a puddle at Lazdynai.jpg",
-          "Illustr",
-          "CC BY-SA 4.0",
-          "Vilnius TV Tower reflected in a puddle",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Lazdynai_-_panoramio.jpg/1280px-Lazdynai_-_panoramio.jpg",
+          "Lazdynai - panoramio.jpg",
+          "Darius Smalskys",
+          "CC BY-SA 3.0",
+          "The TV tower above the housing blocks of Lazdynai",
         ),
       },
       {
@@ -1456,24 +1456,17 @@ const KLAIPEDA_TRAILS = [
   },
 ];
 
-const VILNIUS_COLORS = ["#ff8a4c", "#c9ef5b", "#bd7dff", "#42c8e8", "#ff6f91", "#f2c94c", "#ed5f57"];
-const KLAIPEDA_COLORS = ["#ff675d", "#ffc83d", "#28d7c0", "#4f8cff", "#9ee548"];
-
-const colorDistricts = (districts, colors) =>
-  districts.map((district, index) => ({ ...district, color: colors[index % colors.length] }));
-
 export const CITIES = [
   {
     ...VILNIUS_CITY,
     shortMark: "VI",
     alternateId: "klaipeda",
-    districts: colorDistricts(VILNIUS_DISTRICTS, VILNIUS_COLORS),
+    districts: VILNIUS_DISTRICTS,
     trails: VILNIUS_TRAILS,
     scene: {
       center: [54.6872, 25.2797],
       scale: [190, 310],
-      accent: "#d6e967",
-      secondary: "#ff8a4c",
+      plinth: "forest",
       groundShapes: [[
         [-15.4, -1.8], [-13.2, -5.7], [-8.4, -7.1], [-1.3, -7.6],
         [5.8, -6.5], [10.9, -3.7], [12.1, 0.8], [9.3, 5.3],
@@ -1483,27 +1476,18 @@ export const CITIES = [
         { width: 0.62, height: 0.075, points: [[-16, -0.25], [-12.2, -0.78], [-8.8, -0.62], [-5.6, -1.15], [-2.5, -1.35], [0.8, -0.98], [4.2, -1.55], [8.3, -1.28], [12.8, -1.72]] },
         { width: 0.25, height: 0.082, points: [[9.2, 4.9], [7.6, 3.5], [6.1, 2.55], [4.55, 1.25], [3.35, 1.62], [2.3, 0.35], [1.15, -0.96]] },
       ],
-      moverPaths: [
-        { kind: "tram", speed: 0.035, color: "#ff8a4c", points: [[-11, 4.5], [-6, 2.8], [-1, 0.6], [4, -1.1], [9, -2.8]] },
-        { kind: "boat", speed: 0.024, color: "#42c8e8", points: [[-13, -0.7], [-7, -0.8], [-1, -1.25], [5, -1.45], [10, -1.5]] },
-      ],
-      palette: {
-        dark: { background: 0x0d1110, fog: 0x0d1110, land: 0x18201b, landEdge: 0x5d7262, district: 0x27332b, districtLine: 0xa9ba9e, building: 0x526257, buildingSelected: 0x7f927e, roof: 0x643f42, road: 0xa6b39c, river: 0x2e8295, landmark: 0xe7e2cf, landmarkDim: 0x657167, light: 0xfff5dc },
-        light: { background: 0xe4eadf, fog: 0xe4eadf, land: 0xcbd8c9, landEdge: 0x6e8c73, district: 0xb5c8b5, districtLine: 0x5e7862, building: 0x7f9884, buildingSelected: 0x536e59, roof: 0x9a6464, road: 0x647a67, river: 0x287489, landmark: 0x344a3a, landmarkDim: 0x879789, light: 0xffffff },
-      },
     },
   },
   {
     ...KLAIPEDA_CITY,
     shortMark: "KL",
     alternateId: "vilnius",
-    districts: colorDistricts(KLAIPEDA_DISTRICTS, KLAIPEDA_COLORS),
+    districts: KLAIPEDA_DISTRICTS,
     trails: KLAIPEDA_TRAILS,
     scene: {
       center: [55.712, 21.122],
       scale: [260, 320],
-      accent: "#ff675d",
-      secondary: "#28d7c0",
+      plinth: "water",
       groundShapes: [
         [[-0.8, -8.8], [15.8, -8.8], [15.8, 8.8], [-0.2, 8.8], [-0.7, 4.3], [-0.4, 0.4], [-1.2, -3.2]],
         [[-10.2, -8.8], [-6.3, -8.8], [-5.0, -4.2], [-4.8, 0.2], [-5.6, 4.6], [-7.1, 8.8], [-10.5, 8.8]],
@@ -1512,15 +1496,6 @@ export const CITIES = [
         { width: 4.5, height: 0.055, points: [[-4.8, -9.5], [-3.9, -5.8], [-3.3, -1.5], [-3.2, 2.3], [-4.3, 6.0], [-5.1, 9.5]] },
         { width: 0.72, height: 0.074, points: [[11.8, 1.45], [9.0, 1.15], [6.1, 1.25], [3.4, 1.1], [0.4, 1.3], [-2.0, 1.5]] },
       ],
-      moverPaths: [
-        { kind: "ferry", speed: 0.055, color: "#ffc83d", points: [[0.3, 1.0], [-1.2, 0.5], [-2.8, 0.1], [-4.9, -0.1], [-6.2, 0.5]] },
-        { kind: "ship", speed: 0.018, color: "#ff675d", points: [[-4.4, -8.5], [-3.7, -4.1], [-3.3, 0], [-3.8, 4.4], [-4.9, 8.7]] },
-        { kind: "boat", speed: 0.04, color: "#28d7c0", points: [[9.8, 1.2], [6.5, 1.2], [3.5, 1.15], [0.4, 1.3], [-2.2, 1.45]] },
-      ],
-      palette: {
-        dark: { background: 0x06161d, fog: 0x06161d, land: 0x10272a, landEdge: 0x3a9194, district: 0x18393b, districtLine: 0x6dbdb8, building: 0x315b5c, buildingSelected: 0x56898a, roof: 0x203d48, road: 0x73aaa5, river: 0x0b7890, landmark: 0xe9f4ed, landmarkDim: 0x4f7475, light: 0xe4fff7 },
-        light: { background: 0xdff0ef, fog: 0xdff0ef, land: 0xc1ddd7, landEdge: 0x3f8584, district: 0xa6cec7, districtLine: 0x376f70, building: 0x6ca6a1, buildingSelected: 0x347b7b, roof: 0x587588, road: 0x4d7f7c, river: 0x08758d, landmark: 0x244b4c, landmarkDim: 0x779b98, light: 0xffffff },
-      },
     },
   },
 ];

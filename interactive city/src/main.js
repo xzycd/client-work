@@ -8,82 +8,71 @@ import {
   getDistrictForLandmark as findDistrictForLandmark,
   getLandmark as findLandmark,
 } from "./data.js";
-import { localizeCity, t } from "./i18n.js";
+import { cityGenitive, countOf, localizeCity, t } from "./i18n.js";
 
+const $ = (selector) => document.querySelector(selector);
 const dom = {
-  app: document.querySelector("#app"),
-  canvas: document.querySelector("#city-canvas"),
-  viewport: document.querySelector("#viewport"),
-  loadingMark: document.querySelector("#loading-mark"),
-  loadingCityLabel: document.querySelector("#loading-city-label"),
-  loadingStatus: document.querySelector("#loading-status"),
-  loadingProgress: document.querySelector("#loading-progress"),
-  citySwitcher: document.querySelector("#city-switcher"),
-  cityTransition: document.querySelector("#city-transition"),
-  cityTransitionLabel: document.querySelector("#city-transition-label"),
-  introEyebrow: document.querySelector("#intro-eyebrow"),
-  introTitle: document.querySelector("#intro-title"),
-  introBody: document.querySelector("#intro-body"),
-  introCount: document.querySelector("#intro-count"),
-  enterButton: document.querySelector("#enter-button"),
-  introTrailButton: document.querySelector("#intro-trail-button"),
-  brandHome: document.querySelector("#brand-home"),
-  surpriseButton: document.querySelector("#surprise-button"),
-  trailsButton: document.querySelector("#trails-button"),
-  aboutButton: document.querySelector("#about-button"),
-  languageControl: document.querySelector("#language-control"),
-  themeButton: document.querySelector("#theme-button"),
-  themeLabel: document.querySelector("#theme-label"),
-  crumbCity: document.querySelector("#crumb-city"),
-  crumbDistrict: document.querySelector("#crumb-district"),
-  crumbPlace: document.querySelector("#crumb-place"),
-  hotspots: document.querySelector("#hotspots"),
-  districtRail: document.querySelector("#district-rail"),
-  storyPanel: document.querySelector("#story-panel"),
-  storyImage: document.querySelector("#story-image"),
-  storyImageSkeleton: document.querySelector("#story-image-skeleton"),
-  storyLevel: document.querySelector("#story-level"),
-  storyLocalName: document.querySelector("#story-local-name"),
-  storyTitle: document.querySelector("#story-title"),
-  storyPosition: document.querySelector("#story-position"),
-  storyHook: document.querySelector("#story-hook"),
-  storyFact: document.querySelector("#story-fact"),
-  storyBody: document.querySelector("#story-body"),
-  storyLook: document.querySelector("#story-look"),
-  factBlock: document.querySelector("#fact-block"),
-  lookBlock: document.querySelector("#look-block"),
-  quickFacts: document.querySelector("#quick-facts"),
-  placeList: document.querySelector("#place-list"),
-  panelBack: document.querySelector("#panel-back"),
-  storySource: document.querySelector("#story-source"),
-  imageSource: document.querySelector("#image-source"),
-  imageCredit: document.querySelector("#image-credit"),
-  placePager: document.querySelector("#place-pager"),
-  previousPlace: document.querySelector("#previous-place"),
-  nextPlace: document.querySelector("#next-place"),
-  trailsDialog: document.querySelector("#trails-dialog"),
-  aboutDialog: document.querySelector("#about-dialog"),
-  trailOptions: document.querySelector("#trail-options"),
-  trailProgress: document.querySelector("#trail-progress"),
-  trailCount: document.querySelector("#trail-count"),
-  trailName: document.querySelector("#trail-name"),
-  trailExit: document.querySelector("#trail-exit"),
-  trailNext: document.querySelector("#trail-next"),
-  coach: document.querySelector("#coach"),
-  coachClose: document.querySelector("#coach-close"),
-  introFactIndex: document.querySelector("#intro-fact-index"),
-  introFactText: document.querySelector("#intro-fact-text"),
-  introFact: document.querySelector(".intro-fact"),
-  liveStatus: document.querySelector("#live-status"),
-  webglError: document.querySelector("#webgl-error"),
-  webglFallbackCopy: document.querySelector("#webgl-fallback-copy"),
-  fallbackDistricts: document.querySelector("#fallback-districts"),
+  app: $("#app"),
+  canvas: $("#city-canvas"),
+  viewport: $("#viewport"),
+  bar: $(".bar"),
+  citySwitcher: $("#city-switcher"),
+  brandHome: $("#brand-home"),
+  indexLink: $(".bar-index"),
+  languageControl: $("#language-control"),
+  introTitle: $("#intro-title"),
+  introBody: $("#intro-body"),
+  titleBlock: $("#title-block"),
+  sky: $("#sky"),
+  skyDay: $("#sky-day"),
+  skyNight: $("#sky-night"),
+  sun: $("#sun"),
+  sunReadout: $("#sun-readout"),
+  sunHint: $("#sun-hint"),
+  hotspots: $("#hotspots"),
+  districtRail: $("#district-rail"),
+  story: $("#story"),
+  storyScroll: $(".story-scroll"),
+  storyImage: $("#story-image"),
+  storyImageSkeleton: $("#story-image-skeleton"),
+  storyTitle: $("#story-title"),
+  storyMeta: $("#story-meta"),
+  storyHook: $("#story-hook"),
+  storyFact: $("#story-fact"),
+  storyBody: $("#story-body"),
+  storyLook: $("#story-look"),
+  factBlock: $("#fact-block"),
+  lookBlock: $("#look-block"),
+  placeList: $("#place-list"),
+  panelBack: $("#panel-back"),
+  panelBackLabel: $("#panel-back-label"),
+  storySource: $("#story-source"),
+  imageSource: $("#image-source"),
+  imageCredit: $("#image-credit"),
+  placePager: $("#place-pager"),
+  previousPlace: $("#previous-place"),
+  nextPlace: $("#next-place"),
+  trailsDialog: $("#trails-dialog"),
+  aboutDialog: $("#about-dialog"),
+  trailOptions: $("#trail-options"),
+  trailProgress: $("#trail-progress"),
+  trailCount: $("#trail-count"),
+  trailName: $("#trail-name"),
+  trailExit: $("#trail-exit"),
+  trailNext: $("#trail-next"),
+  liveStatus: $("#live-status"),
+  webglError: $("#webgl-error"),
+  fallbackDistricts: $("#fallback-districts"),
 };
 
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const initialRoute = parseHash();
 const storedLanguage = readStorage("cities-inside-language");
 const preferredLanguage = window.navigator.language?.toLowerCase().startsWith("lt") ? "lt" : "en";
 const initialLanguage = storedLanguage === "lt" || storedLanguage === "en" ? storedLanguage : preferredLanguage;
+const query = new URLSearchParams(window.location.search);
+const still = query.has("still");
+
 let CITY = localizeCity(getCity(initialRoute.cityId), initialLanguage);
 let DISTRICTS = CITY.districts;
 let TRAILS = CITY.trails;
@@ -93,107 +82,85 @@ const getDistrict = (id) => findDistrict(CITY, id);
 const getLandmark = (id) => findLandmark(CITY, id);
 const getDistrictForLandmark = (id) => findDistrictForLandmark(CITY, id);
 
-const storedTheme = readStorage("cities-inside-theme");
-const systemPrefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+const storedSun = Number.parseFloat(query.get("sun") ?? readStorage("cities-inside-sun"));
 const state = {
-  entered: false,
   cityId: CITY.id,
   level: "city",
   districtId: null,
   landmarkId: null,
-  theme: storedTheme || (systemPrefersLight ? "light" : "dark"),
   language: initialLanguage,
   trailId: null,
   trailIndex: 0,
+  sun: Number.isFinite(storedSun) ? storedSun : 0.8,
 };
 
 let scene = null;
 let hotspotElements = new Map();
-let introFactIndex = 0;
-let introFactTimer = null;
 let imageRequest = 0;
 let handlingHistory = false;
-let citySwitchTimer = null;
+let sunSpring = null;
 
-applyTheme(state.theme, false);
+const SKY_TOP = 14;
+const SKY_HORIZON = 160;
+const skyX = (p) => 1000 * (0.95 - 0.9 * p);
+const skyY = (p) => SKY_HORIZON - CityScene.sunElevation(p) * ((SKY_HORIZON - SKY_TOP) / 54);
+
+dom.app.classList.toggle("is-still", still);
 applyDocumentLanguage();
 applyCityIdentity();
 applyInterfaceCopy();
 renderDistrictRail();
 renderTrailOptions();
 renderFallbackDistricts();
-renderAll();
-startIntroFacts();
+drawSkyArc();
 bindUi();
+bindSun();
 boot();
 
 function boot() {
-  setLoading(t(state.language, CITY.id === "klaipeda" ? "soundingChannel" : "layingRiver"), 14);
-  window.requestAnimationFrame(() => {
-    try {
-      setLoading(t(state.language, "raisingSkyline"), 38);
-      scene = createScene();
-      scene.setTheme(state.theme, true);
-      setLoading(t(state.language, "connectingStories", { count: ALL_LANDMARKS.length }), 76);
-    } catch (error) {
-      console.error("Unable to create the 3D city", error);
-      showWebglFallback();
-    }
+  try {
+    scene = createScene();
+  } catch (error) {
+    console.error("Unable to create the 3D city", error);
+    showWebglFallback();
+  }
+  applySun(state.sun);
+  if (initialRoute.level !== "city") applyRoute(initialRoute, { history: false, announce: false, immediate: true });
+  else renderAll(true);
+  document.fonts?.ready.then(() => updateInset(true));
+}
 
-    if (initialRoute.level !== "city") {
-      state.entered = true;
-      dom.app.classList.add("has-entered");
-      applyRoute(initialRoute, { history: false, announce: false, immediate: true });
-    }
-
-    preloadImage(CITY.photo.url)
-      .catch(() => undefined)
-      .finally(() => {
-        setLoading(t(state.language, "openingCity"), 100);
-        window.setTimeout(() => {
-          dom.app.classList.remove("is-loading");
-          renderAll();
-        }, 360);
-      });
-  });
+function createScene() {
+  return new CityScene(dom.canvas, CITY, {
+    onSelectDistrict: (id) => selectDistrict(id),
+    onSelectLandmark: (id) => selectLandmark(id),
+    onProject: updateHotspotPositions,
+    onHover: updateHotspotHover,
+  }, { sun: state.sun, still, maxDpr: still ? 2 : undefined, preserveDrawingBuffer: still });
 }
 
 function bindUi() {
   dom.citySwitcher.querySelectorAll("[data-city-id]").forEach((button) => {
     button.addEventListener("click", () => switchCity(button.dataset.cityId));
   });
-  dom.enterButton.addEventListener("click", () => enterExperience());
-  dom.introTrailButton.addEventListener("click", () => openTrails());
   dom.brandHome.addEventListener("click", () => goToCity());
-  dom.surpriseButton.addEventListener("click", () => surpriseMe());
-  dom.trailsButton.addEventListener("click", () => openTrails());
-  dom.aboutButton.addEventListener("click", () => openDialog(dom.aboutDialog));
-  dom.themeButton.addEventListener("click", () => {
-    applyTheme(state.theme === "dark" ? "light" : "dark", true);
+  ["", "-2"].forEach((suffix) => {
+    $(`#surprise-button${suffix}`).addEventListener("click", () => surpriseMe());
+    $(`#trails-button${suffix}`).addEventListener("click", () => openDialog(dom.trailsDialog));
+    $(`#about-button${suffix}`).addEventListener("click", () => openDialog(dom.aboutDialog));
   });
   dom.languageControl.querySelectorAll("[data-language]").forEach((button) => {
-    button.addEventListener("click", () => applyLanguage(button.dataset.language, true));
-  });
-  dom.crumbCity.addEventListener("click", () => goToCity());
-  dom.crumbDistrict.addEventListener("click", () => {
-    if (state.districtId) selectDistrict(state.districtId);
-  });
-  dom.crumbPlace.addEventListener("click", () => {
-    if (state.landmarkId) selectLandmark(state.landmarkId);
+    button.addEventListener("click", () => applyLanguage(button.dataset.language));
   });
   dom.panelBack.addEventListener("click", () => navigateBack());
   dom.previousPlace.addEventListener("click", () => pagePlace(-1));
   dom.nextPlace.addEventListener("click", () => pagePlace(1));
   dom.trailExit.addEventListener("click", () => exitTrail());
   dom.trailNext.addEventListener("click", () => advanceTrail());
-  dom.coachClose.addEventListener("click", () => dismissCoach());
 
   document.querySelectorAll("[data-close-dialog]").forEach((button) => {
-    button.addEventListener("click", () => {
-      document.querySelector(`#${button.dataset.closeDialog}`)?.close();
-    });
+    button.addEventListener("click", () => document.getElementById(button.dataset.closeDialog)?.close());
   });
-
   [dom.trailsDialog, dom.aboutDialog].forEach((dialog) => {
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
@@ -201,17 +168,17 @@ function bindUi() {
   });
 
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !dom.trailsDialog.open && !dom.aboutDialog.open) {
+    if (dom.trailsDialog.open || dom.aboutDialog.open) return;
+    if (event.key === "Escape") {
       navigateBack();
+      return;
     }
-    if (event.key === "ArrowRight" && state.level === "landmark") {
+    const target = event.target;
+    const typing = target instanceof HTMLElement && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName));
+    if (typing || target === dom.sun || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      if (state.trailId) advanceTrail();
-      else pagePlace(1);
-    }
-    if (event.key === "ArrowLeft" && state.level === "landmark" && !state.trailId) {
-      event.preventDefault();
-      pagePlace(-1);
+      nudgeSun(event.key === "ArrowLeft" ? 0.03 : -0.03);
     }
   });
 
@@ -221,167 +188,181 @@ function bindUi() {
     handlingHistory = false;
   });
 
-  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", (event) => {
-    if (!readStorage("cities-inside-theme")) applyTheme(event.matches ? "light" : "dark", false);
+  let resizeFrame = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => updateInset(true));
+  }, { passive: true });
+}
+
+/* The sun */
+
+function drawSkyArc() {
+  const day = [];
+  const night = [];
+  for (let i = 0; i <= 100; i += 1) {
+    const p = i / 100;
+    const point = `${skyX(p).toFixed(1)},${skyY(p).toFixed(1)}`;
+    (CityScene.sunElevation(p) >= 0 ? day : night).push(point);
+  }
+  const half = Math.floor(night.length / 2);
+  dom.skyDay.setAttribute("d", `M${day.join("L")}`);
+  dom.skyNight.setAttribute("d", `M${night.slice(0, half).join("L")}M${night.slice(half).join("L")}`);
+}
+
+function applySun(p) {
+  state.sun = Math.min(1, Math.max(0, p));
+  const info = scene ? scene.setSun(state.sun) : { elevation: CityScene.sunElevation(state.sun), night: 0 };
+  const e = Math.round(info.elevation);
+  dom.sun.style.left = `${skyX(state.sun) / 10}%`;
+  dom.sun.style.top = `${(skyY(state.sun) / 232) * 100}%`;
+  const dirs = t(state.language, "dirs");
+  const dir = dirs[Math.min(4, Math.floor((state.sun + 0.125) / 0.25))];
+  const text = e >= 0
+    ? t(state.language, "sunAbove", { deg: e, dir })
+    : t(state.language, "sunBelow", { deg: Math.abs(e) });
+  if (dom.sunReadout.textContent !== text) dom.sunReadout.textContent = text;
+  dom.sun.setAttribute("aria-valuenow", String(Math.round(state.sun * 100)));
+  dom.sun.setAttribute("aria-valuetext", text);
+  dom.app.dataset.night = info.night > 0.5 ? "true" : "false";
+  dom.app.style.setProperty("--night", String(info.night.toFixed(3)));
+}
+
+function saveSun() {
+  writeStorage("cities-inside-sun", state.sun.toFixed(3));
+}
+
+function getSpring() {
+  if (reduceMotion.matches) return null;
+  if (!sunSpring && window.Hand) {
+    sunSpring = window.Hand.Spring(() => state.sun, (value) => applySun(value), saveSun);
+  }
+  return sunSpring;
+}
+
+function nudgeSun(delta) {
+  const spring = getSpring();
+  const from = spring?.moving() ? spring.to : state.sun;
+  const to = Math.min(1, Math.max(0, from + delta));
+  if (spring) spring.go(to, { resp: 0.35, damp: 1, tol: 1e-4 });
+  else {
+    applySun(to);
+    saveSun();
+  }
+}
+
+function bindSun() {
+  const sun = dom.sun;
+  let drag = null;
+  const pFromX = (clientX) => {
+    const rect = dom.sky.getBoundingClientRect();
+    return (0.95 - (clientX - rect.left) / rect.width) / 0.9;
+  };
+
+  sun.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    sun.setPointerCapture(event.pointerId);
+    getSpring()?.stop();
+    const tracker = window.Hand?.Tracker();
+    tracker?.add(pFromX(event.clientX), event.timeStamp);
+    drag = { tracker, offset: state.sun - pFromX(event.clientX) };
+    sun.classList.add("is-held");
+    sun.focus({ preventScroll: true });
+  });
+  sun.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    const p = pFromX(event.clientX) + drag.offset;
+    drag.tracker?.add(p, event.timeStamp);
+    const rubber = window.Hand?.rubber;
+    applySun(rubber ? rubber(p, 0, 1, 0.08) : p);
+  });
+  const release = () => {
+    if (!drag) return;
+    const velocity = drag.tracker?.velocity() || 0;
+    drag = null;
+    sun.classList.remove("is-held");
+    const spring = getSpring();
+    const thrown = window.Hand && !reduceMotion.matches ? state.sun + window.Hand.project(velocity * 1000, 0.994) / 1000 : state.sun;
+    const to = Math.min(1, Math.max(0, thrown));
+    if (spring) spring.go(to, { resp: 0.55, damp: 0.9, tol: 1e-4, v: velocity });
+    else {
+      applySun(to);
+      saveSun();
+    }
+  };
+  sun.addEventListener("pointerup", release);
+  sun.addEventListener("pointercancel", release);
+  sun.addEventListener("keydown", (event) => {
+    const steps = { ArrowLeft: 0.03, ArrowUp: 0.03, ArrowRight: -0.03, ArrowDown: -0.03, PageUp: 0.12, PageDown: -0.12 };
+    if (event.key in steps) {
+      event.preventDefault();
+      nudgeSun(steps[event.key]);
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      nudgeSun((event.key === "Home" ? 0 : 1) - state.sun);
+    }
   });
 }
 
-function createScene() {
-  return new CityScene(dom.canvas, CITY, {
-    onSelectDistrict: (id) => selectDistrict(id),
-    onSelectLandmark: (id) => selectLandmark(id),
-    onBack: () => navigateBack(),
-    onProject: updateHotspotPositions,
-    onHover: updateHotspotHover,
-  });
-}
-
-function enterExperience({ showCoach = true } = {}) {
-  if (!state.entered) {
-    state.entered = true;
-    dom.app.classList.add("has-entered");
-    window.clearInterval(introFactTimer);
-    introFactTimer = null;
-    renderAll();
-    scene?.setSelection(
-      { level: state.level, districtId: state.districtId, landmarkId: state.landmarkId },
-      false,
-    );
-    announce(t(state.language, "cityOpened", { city: CITY.name }));
-  }
-
-  if (showCoach && !readStorage("cities-inside-coach-seen")) {
-    window.setTimeout(() => {
-      dom.coach.hidden = false;
-    }, 720);
-  }
-}
-
-function dismissCoach() {
-  dom.coach.hidden = true;
-  writeStorage("cities-inside-coach-seen", "true");
-}
+/* City, language, copy */
 
 function switchCity(cityId, options = {}) {
   const nextCity = localizeCity(getCity(cityId), state.language);
-  if (!nextCity || nextCity.id === CITY.id) {
+  if (nextCity.id === CITY.id) {
     if (options.route) applyLocalRoute(options.route, options);
     else if (state.level !== "city") goToCity(options);
     return;
   }
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const animate = options.animate !== false && !reduceMotion;
-  const wasEntered = state.entered;
-  window.clearTimeout(citySwitchTimer);
-  dom.cityTransitionLabel.textContent = t(
-    state.language,
-    nextCity.id === "klaipeda" ? "cityTransitionSea" : "cityTransitionInland",
-  );
-  if (animate) dom.app.classList.add("is-city-switching");
-
-  const rebuild = () => {
-    scene?.destroy();
-    scene = null;
-    CITY = nextCity;
-    DISTRICTS = CITY.districts;
-    TRAILS = CITY.trails;
-    ALL_LANDMARKS = getAllLandmarks(CITY);
-    state.cityId = CITY.id;
-    state.level = "city";
-    state.districtId = null;
-    state.landmarkId = null;
-    state.trailId = null;
-    state.trailIndex = 0;
-    state.entered = wasEntered;
-    dom.app.classList.toggle("has-entered", state.entered);
-    dom.webglError.hidden = true;
-    applyCityIdentity();
-    applyInterfaceCopy();
-    renderDistrictRail();
-    renderTrailOptions();
-    renderFallbackDistricts();
-
-    try {
-      scene = createScene();
-      scene.setTheme(state.theme, true);
-    } catch (error) {
-      console.error(`Unable to create the ${CITY.name} scene`, error);
-      showWebglFallback();
-    }
-
-    if (options.route) applyLocalRoute(options.route, { ...options, history: false });
-    else {
-      scene?.setSelection({ level: "city", districtId: null, landmarkId: null }, true);
-      renderAll();
-    }
-
-    resetIntroFacts();
-    preloadImage(CITY.photo.url).catch(() => undefined);
-    if (options.history !== false) updateHistory(buildHash());
-    if (options.announce !== false) announce(t(state.language, "cityReady", {
+  scene?.destroy();
+  scene = null;
+  CITY = nextCity;
+  DISTRICTS = CITY.districts;
+  TRAILS = CITY.trails;
+  ALL_LANDMARKS = getAllLandmarks(CITY);
+  Object.assign(state, { cityId: CITY.id, level: "city", districtId: null, landmarkId: null, trailId: null, trailIndex: 0 });
+  dom.webglError.hidden = true;
+  applyCityIdentity();
+  renderDistrictRail();
+  renderTrailOptions();
+  renderFallbackDistricts();
+  try {
+    scene = createScene();
+  } catch (error) {
+    console.error(`Unable to create the ${CITY.name} model`, error);
+    showWebglFallback();
+  }
+  applySun(state.sun);
+  if (options.route) applyLocalRoute(options.route, { ...options, history: false });
+  else renderAll(true);
+  if (options.history !== false) updateHistory(buildHash());
+  if (options.announce !== false) {
+    announce(t(state.language, "cityReady", {
       city: CITY.name,
-      districts: DISTRICTS.length,
-      places: ALL_LANDMARKS.length,
+      districts: countOf(state.language, DISTRICTS.length, "district"),
+      places: countOf(state.language, ALL_LANDMARKS.length, "place"),
     }));
-  };
-
-  if (animate) {
-    citySwitchTimer = window.setTimeout(rebuild, 280);
-    window.setTimeout(() => dom.app.classList.remove("is-city-switching"), 1120);
-  } else {
-    rebuild();
-    dom.app.classList.remove("is-city-switching");
   }
 }
 
 function applyCityIdentity() {
+  const lang = state.language;
   document.documentElement.dataset.city = CITY.id;
   dom.app.dataset.city = CITY.id;
-  dom.loadingCityLabel.textContent = t(state.language, "assembling", { city: CITY.name });
-  dom.viewport.setAttribute("aria-label", t(state.language, "viewportLabel", { city: CITY.name }));
-  dom.canvas.setAttribute(
-    "aria-label",
-    t(state.language, "canvasLabel", { city: CITY.name }),
-  );
-  dom.introEyebrow.textContent = CITY.eyebrow;
-  dom.introTitle.textContent = CITY.headline;
-  dom.introBody.textContent = t(
-    state.language,
-    CITY.id === "klaipeda" ? "introBodyKlaipeda" : "introBodyVilnius",
-  );
-  dom.introCount.innerHTML = t(state.language, "introCount", {
-    districts: DISTRICTS.length,
-    places: ALL_LANDMARKS.length,
+  dom.viewport.setAttribute("aria-label", t(lang, "viewportLabel", { city: CITY.name }));
+  dom.canvas.setAttribute("aria-label", t(lang, "canvasLabel", { city: CITY.name }));
+  dom.introTitle.textContent = t(lang, "headline", { city: CITY.name, cityGen: cityGenitive(CITY.id) });
+  dom.introBody.textContent = t(lang, "introBody", {
+    districts: countOf(lang, DISTRICTS.length, "district"),
+    places: countOf(lang, ALL_LANDMARKS.length, "place"),
   });
-  dom.enterButton.textContent = t(state.language, "enter", { city: CITY.name });
-  dom.crumbCity.textContent = CITY.name;
-  dom.districtRail.setAttribute("aria-label", t(state.language, "districtRailLabel", { city: CITY.name }));
-  dom.webglFallbackCopy.textContent = t(state.language, "fallback", { city: CITY.name });
   dom.citySwitcher.querySelectorAll("[data-city-id]").forEach((button) => {
-    const active = button.dataset.cityId === CITY.id;
-    button.setAttribute("aria-current", String(active));
-    button.tabIndex = active ? -1 : 0;
+    button.setAttribute("aria-current", String(button.dataset.cityId === CITY.id));
   });
-  document.title = state.language === "lt"
-    ? `${CITY.name} iš vidaus | Gyvas 3D miesto atlasas`
-    : `${CITY.name} Inside | Living 3D City Atlas`;
-  document.querySelector('meta[name="description"]')?.setAttribute(
-    "content",
-    state.language === "lt"
-      ? `Tyrinėkite miestą „${CITY.name}“ – nuo gyvo 3D modelio iki netikėtų, šaltiniais pagrįstų atskirų vietų istorijų.`
-      : `Explore ${CITY.name} from a living 3D city model down to surprising, sourced stories in individual places.`,
-  );
-  document.documentElement.style.setProperty("--city-secondary", CITY.scene.secondary);
-  document.documentElement.style.setProperty("--district-count", String(DISTRICTS.length));
-  applyContextColor();
-  applyTheme(state.theme, false);
+  document.title = lang === "lt" ? `${cityGenitive(CITY.id)} maketas | Miestai iš vidaus` : `${CITY.name}, a model | Cities Inside`;
 }
 
 function applyDocumentLanguage() {
   document.documentElement.lang = state.language;
-  document.documentElement.dataset.language = state.language;
-  dom.app.dataset.language = state.language;
   dom.languageControl.setAttribute("aria-label", t(state.language, "languageLabel"));
   dom.languageControl.querySelectorAll("[data-language]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.language === state.language));
@@ -389,50 +370,37 @@ function applyDocumentLanguage() {
 }
 
 function applyInterfaceCopy() {
-  const setText = (selector, value) => {
-    const element = document.querySelector(selector);
-    if (element) element.textContent = value;
-  };
-
-  setText(".skip-link", t(state.language, "skip"));
-  setText(".brand-name", state.language === "lt" ? "Miestai iš vidaus" : "Cities Inside");
-  dom.brandHome.setAttribute("aria-label", t(state.language, "returnCity"));
-  dom.citySwitcher.setAttribute("aria-label", t(state.language, "chooseCity"));
-  dom.hotspots.setAttribute("aria-label", t(state.language, "visiblePlaces"));
-  dom.placeList.setAttribute("aria-label", t(state.language, "placesInDistrict"));
-  setText('[data-city-id="vilnius"] small', t(state.language, "inland"));
-  setText('[data-city-id="klaipeda"] small', t(state.language, "seaside"));
-  document.querySelector(".breadcrumbs")?.setAttribute("aria-label", t(state.language, "currentLevel"));
-  dom.surpriseButton.textContent = t(state.language, "surprise");
-  dom.trailsButton.textContent = t(state.language, "trails");
-  dom.aboutButton.textContent = t(state.language, "about");
-  dom.introTrailButton.textContent = t(state.language, "chooseTrail");
-  setText(".fact-block > span", t(state.language, "worthKnowing"));
-  setText(".look-block > span", t(state.language, "lookCloser"));
-  dom.trailExit.textContent = t(state.language, "exitTrail");
-  setText("#trails-dialog .modal-header p", t(state.language, "routesEyebrow"));
-  setText("#trails-title", t(state.language, "routesTitle"));
-  setText('#trails-dialog [data-close-dialog="trails-dialog"]', t(state.language, "close"));
-  setText("#about-dialog .modal-header p", t(state.language, "aboutEyebrow"));
-  setText("#about-title", t(state.language, "aboutTitle"));
-  setText('#about-dialog [data-close-dialog="about-dialog"]', t(state.language, "close"));
-  const aboutParagraphs = document.querySelectorAll(".about-copy p");
-  ["aboutOne", "aboutTwo", "aboutThree"].forEach((key, index) => {
-    if (aboutParagraphs[index]) aboutParagraphs[index].textContent = t(state.language, key);
+  const lang = state.language;
+  const setText = (selector, value) => document.querySelectorAll(selector).forEach((element) => (element.textContent = value));
+  setText(".skip-link", t(lang, "skip"));
+  setText("#brand-home", lang === "lt" ? "Miestai iš vidaus" : "Cities Inside");
+  dom.brandHome.setAttribute("aria-label", t(lang, "returnCity"));
+  dom.indexLink.lastChild.textContent = ` ${t(lang, "index")}`;
+  dom.indexLink.setAttribute("aria-label", t(lang, "indexLabel"));
+  dom.citySwitcher.setAttribute("aria-label", t(lang, "chooseCity"));
+  dom.hotspots.setAttribute("aria-label", t(lang, "visiblePlaces"));
+  dom.placeList.setAttribute("aria-label", t(lang, "placesInDistrict"));
+  dom.districtRail.setAttribute("aria-label", t(lang, "districtsLabel"));
+  setText("#surprise-button, #surprise-button-2", t(lang, "surprise"));
+  setText("#trails-button, #trails-button-2", t(lang, "trails"));
+  setText("#about-button, #about-button-2", t(lang, "about"));
+  setText("#fact-label", t(lang, "worthKnowing"));
+  setText("#look-label", t(lang, "lookCloser"));
+  setText("#trails-title", t(lang, "routesTitle"));
+  setText("[data-close-dialog]", t(lang, "close"));
+  setText("#about-title", t(lang, "aboutTitle"));
+  setText("#trail-exit", t(lang, "leaveTrail"));
+  setText("#webgl-title", t(lang, "storiesWork"));
+  setText("#webgl-fallback-copy", t(lang, "fallback"));
+  dom.sun.setAttribute("aria-label", t(lang, "sunLabel"));
+  dom.sunHint.textContent = t(lang, "sunHint");
+  document.querySelectorAll(".about-copy p").forEach((paragraph, index) => {
+    paragraph.textContent = t(lang, ["aboutOne", "aboutTwo", "aboutThree", "aboutFour"][index]);
   });
-  setText("#webgl-error > div > p:first-child", t(state.language, "unavailable"));
-  setText("#webgl-error h2", t(state.language, "storiesWork"));
-  const coachLines = dom.coach.querySelectorAll("p");
-  if (coachLines[0]) coachLines[0].innerHTML = `<strong>${t(state.language, "drag")}</strong> ${t(state.language, "orbit")}`;
-  if (coachLines[1]) coachLines[1].innerHTML = `<strong>${t(state.language, "pinch")}</strong> ${t(state.language, "zoom")}`;
-  if (coachLines[2]) coachLines[2].innerHTML = `<strong>${t(state.language, "tap")}</strong> ${t(state.language, "closer")}`;
-  dom.coachClose.textContent = t(state.language, "gotIt");
-  applyTheme(state.theme, false);
 }
 
-function applyLanguage(language, persist) {
-  if (!(["en", "lt"].includes(language)) || language === state.language) return;
-  dom.app.classList.add("is-language-switching");
+function applyLanguage(language) {
+  if (!["en", "lt"].includes(language) || language === state.language) return;
   state.language = language;
   CITY = localizeCity(getCity(state.cityId), language);
   DISTRICTS = CITY.districts;
@@ -445,38 +413,19 @@ function applyLanguage(language, persist) {
   renderDistrictRail();
   renderTrailOptions();
   renderFallbackDistricts();
+  applySun(state.sun);
   renderAll();
-  resetIntroFacts();
-  if (persist) writeStorage("cities-inside-language", language);
-  announce(language === "lt" ? "Kalba pakeista į lietuvių." : "Language changed to English.");
-  window.setTimeout(() => dom.app.classList.remove("is-language-switching"), 620);
+  writeStorage("cities-inside-language", language);
+  announce(t(language, "languageChanged"));
 }
 
-function applyContextColor() {
-  const district = getDistrict(state.districtId);
-  const color = district?.color || CITY.scene.accent;
-  document.documentElement.style.setProperty("--accent", color);
-  document.documentElement.style.setProperty("--district-color", color);
-}
-
-function resetIntroFacts() {
-  window.clearInterval(introFactTimer);
-  introFactTimer = null;
-  introFactIndex = 0;
-  dom.introFactIndex.textContent = "01";
-  dom.introFactText.textContent = CITY.quickFacts[0];
-  dom.introFact.classList.remove("is-changing");
-  if (!state.entered) startIntroFacts();
-}
+/* Navigation */
 
 function goToCity(options = {}) {
-  enterExperience({ showCoach: false });
   if (state.trailId) exitTrail({ render: false });
-  state.level = "city";
-  state.districtId = null;
-  state.landmarkId = null;
+  Object.assign(state, { level: "city", districtId: null, landmarkId: null });
+  renderAll(options.immediate);
   scene?.setSelection({ level: "city", districtId: null, landmarkId: null }, options.immediate);
-  renderAll();
   if (options.history !== false) updateHistory(buildHash());
   if (options.announce !== false) announce(t(state.language, "returnedCity", { city: CITY.name }));
 }
@@ -484,52 +433,48 @@ function goToCity(options = {}) {
 function selectDistrict(id, options = {}) {
   const district = getDistrict(id);
   if (!district) return;
-  enterExperience({ showCoach: false });
   if (state.trailId && !options.fromTrail) exitTrail({ render: false });
-  state.level = "district";
-  state.districtId = id;
-  state.landmarkId = null;
+  const from = state.level;
+  Object.assign(state, { level: "district", districtId: id, landmarkId: null });
+  renderAll(options.immediate);
   scene?.setSelection({ level: "district", districtId: id, landmarkId: null }, options.immediate);
-  renderAll();
   if (options.history !== false) updateHistory(buildHash("district", id));
-  if (options.announce !== false) announce(t(state.language, "districtOpened", {
-    district: district.name,
-    count: district.landmarks.length,
-  }));
+  if (options.announce !== false) {
+    announce(t(state.language, "districtOpened", {
+      district: district.name,
+      places: countOf(state.language, district.landmarks.length, "place"),
+    }));
+  }
+  if (from === "city" && options.focus !== false) focusStory();
 }
 
 function selectLandmark(id, options = {}) {
   const landmark = getLandmark(id);
   const district = getDistrictForLandmark(id);
   if (!landmark || !district) return;
-  enterExperience({ showCoach: false });
-
   if (state.trailId && !options.fromTrail) {
     const trail = TRAILS.find((item) => item.id === state.trailId);
     const index = trail?.stops.indexOf(id) ?? -1;
     if (index === -1) exitTrail({ render: false });
     else state.trailIndex = index;
   }
-
-  state.level = "landmark";
-  state.districtId = district.id;
-  state.landmarkId = id;
-  scene?.setSelection(
-    { level: "landmark", districtId: district.id, landmarkId: id },
-    options.immediate,
-  );
-  renderAll();
+  Object.assign(state, { level: "landmark", districtId: district.id, landmarkId: id });
+  renderAll(options.immediate);
+  scene?.setSelection({ level: "landmark", districtId: district.id, landmarkId: id }, options.immediate);
   if (options.history !== false) updateHistory(buildHash("place", id));
   if (options.announce !== false) announce(`${landmark.name}. ${landmark.hook}`);
+  if (options.focus !== false && options.announce !== false) focusStory();
+}
+
+function focusStory() {
+  requestAnimationFrame(() => dom.story.focus({ preventScroll: true }));
 }
 
 function navigateBack() {
-  if (state.level === "landmark" && state.districtId) {
-    selectDistrict(state.districtId);
-    return;
-  }
-  if (state.level === "district") {
+  if (state.level === "landmark" && state.districtId) selectDistrict(state.districtId, { focus: false });
+  else if (state.level === "district") {
     goToCity();
+    dom.titleBlock.focus({ preventScroll: true });
   }
 }
 
@@ -547,112 +492,100 @@ function surpriseMe() {
   if (landmark) selectLandmark(landmark.id);
 }
 
-function renderAll() {
+/* Rendering */
+
+function renderAll(immediate = false) {
   dom.app.dataset.level = state.level;
-  applyContextColor();
-  renderBreadcrumbs();
   renderStory();
   renderHotspots();
   renderDistrictRailState();
   renderTrailProgress();
+  updateInset(immediate);
 }
 
-function renderBreadcrumbs() {
-  const district = getDistrict(state.districtId);
-  const landmark = getLandmark(state.landmarkId);
-  dom.crumbCity.setAttribute("aria-current", state.level === "city" ? "page" : "false");
-  dom.crumbDistrict.disabled = !district;
-  dom.crumbDistrict.textContent = district?.name || t(state.language, "district");
-  dom.crumbDistrict.setAttribute("aria-current", state.level === "district" ? "page" : "false");
-  dom.crumbPlace.disabled = !landmark;
-  dom.crumbPlace.textContent = landmark?.name || t(state.language, "place");
-  dom.crumbPlace.setAttribute("aria-current", state.level === "landmark" ? "page" : "false");
+function updateInset(immediate = false) {
+  if (!scene) return;
+  const wide = window.innerWidth >= 900;
+  if (wide) {
+    scene.setInset(state.level === "city" ? 0 : dom.story.offsetWidth, 0, immediate);
+  } else {
+    const sheet = state.level === "city" ? dom.titleBlock : dom.story;
+    const sheetHeight = sheet.hidden ? 0 : sheet.offsetHeight;
+    scene.setInset(0, sheetHeight, immediate);
+  }
+  if (immediate) scene.setSelection({ level: state.level, districtId: state.districtId, landmarkId: state.landmarkId }, true);
 }
 
 function renderStory() {
+  const lang = state.language;
   const district = getDistrict(state.districtId);
   const landmark = getLandmark(state.landmarkId);
-  const item = landmark || district || CITY;
+  dom.story.hidden = !district;
+  if (!district) return;
+  const item = landmark || district;
   const isLandmark = Boolean(landmark);
-  const isDistrict = Boolean(district) && !isLandmark;
-  const isCity = !district && !landmark;
 
-  dom.storyPanel.style.setProperty("--panel-accent", district?.color || CITY.scene.accent);
-
-  dom.panelBack.hidden = isCity;
-  dom.panelBack.textContent = isLandmark ? district.name : t(state.language, "city");
-  dom.storyLevel.textContent = isLandmark
-    ? t(state.language, "districtPlace", { district: district.name })
-    : isDistrict
-      ? t(state.language, "places", { count: district.landmarks.length })
-      : t(state.language, "cityView");
-  dom.storyLocalName.textContent = item.localName || district?.localName || item.name;
+  dom.panelBackLabel.textContent = isLandmark ? district.name : t(lang, "wholeCity");
   dom.storyTitle.textContent = item.name;
-  dom.storyPosition.innerHTML = formatCoordinates(item.coordinates);
-  dom.storyHook.textContent = item.hook || item.intro;
+  const coordinates = formatCoordinates(item.coordinates);
+  if (isLandmark) {
+    const index = district.landmarks.findIndex((place) => place.id === landmark.id);
+    dom.storyMeta.textContent = `${district.name}, ${t(lang, "placeOf", { index: index + 1, count: district.landmarks.length })}. ${capitalize(landmark.typeLabel || landmark.type)}. ${coordinates}`;
+  } else {
+    const local = lang === "lt" ? "" : `${district.localName}. `;
+    dom.storyMeta.textContent = `${local}${countOf(lang, district.landmarks.length, "place")}. ${coordinates}`;
+  }
+  dom.storyHook.textContent = item.hook || "";
   dom.storyBody.textContent = item.story || "";
-
   dom.factBlock.hidden = !isLandmark;
   dom.storyFact.textContent = landmark?.fact || "";
   dom.lookBlock.hidden = !isLandmark || !landmark.lookFor;
   dom.storyLook.textContent = landmark?.lookFor || "";
 
-  dom.quickFacts.replaceChildren();
-  if (isCity) {
-    CITY.quickFacts.forEach((fact) => {
-      const element = document.createElement("p");
-      element.className = "quick-fact";
-      element.textContent = fact;
-      dom.quickFacts.append(element);
-    });
-  }
-
-  renderPlaceList(isDistrict ? district : null, isLandmark ? district : null);
+  renderPlaceList(district, isLandmark);
   dom.placePager.hidden = !isLandmark || Boolean(state.trailId);
   if (isLandmark) {
     const index = district.landmarks.findIndex((place) => place.id === landmark.id);
-    const previous = district.landmarks[(index - 1 + district.landmarks.length) % district.landmarks.length];
-    const next = district.landmarks[(index + 1) % district.landmarks.length];
-    dom.previousPlace.textContent = t(state.language, "previous", { name: previous.name });
-    dom.nextPlace.textContent = t(state.language, "next", { name: next.name });
+    const count = district.landmarks.length;
+    dom.previousPlace.textContent = t(lang, "previous", { name: district.landmarks[(index - 1 + count) % count].name });
+    dom.nextPlace.textContent = t(lang, "next", { name: district.landmarks[(index + 1) % count].name });
   }
 
   dom.storySource.href = item.sourceUrl;
-  dom.storySource.textContent = state.language === "lt" ? t(state.language, "readSource") : item.sourceLabel || t(state.language, "readSource");
+  dom.storySource.textContent = lang === "lt" ? t(lang, "readSource") : item.sourceLabel || t(lang, "readSource");
   dom.imageSource.href = item.photo.source;
-  dom.imageSource.textContent = t(state.language, "imageSource");
-  dom.imageCredit.textContent = `${item.photo.credit} / ${item.photo.license} / Wikimedia Commons`;
+  dom.imageSource.textContent = t(lang, "photo");
+  dom.imageCredit.textContent = `${item.photo.credit}, ${item.photo.license}, Wikimedia Commons`;
   setStoryImage(item.photo);
-
-  const scroll = dom.storyPanel.querySelector(".story-scroll");
-  scroll.scrollTo({ top: 0, behavior: "instant" });
+  dom.storyScroll.scrollTo({ top: 0, behavior: "instant" });
 }
 
-function renderPlaceList(primaryDistrict, siblingDistrict) {
+function renderPlaceList(district, isLandmark) {
   dom.placeList.replaceChildren();
-  const district = primaryDistrict || siblingDistrict;
-  if (!district) return;
-
-  district.landmarks.forEach((landmark) => {
+  dom.placeList.hidden = isLandmark;
+  if (isLandmark) return;
+  district.landmarks.forEach((landmark, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.setAttribute("aria-current", landmark.id === state.landmarkId ? "true" : "false");
+    button.className = "place";
     button.setAttribute("aria-label", t(state.language, "openPlace", { name: landmark.name }));
     button.addEventListener("click", () => selectLandmark(landmark.id));
-
+    const number = document.createElement("span");
+    number.className = "place-n";
+    number.textContent = String(index + 1);
     const image = document.createElement("img");
     image.src = landmark.photo.url;
     image.alt = "";
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
-
+    const text = document.createElement("span");
+    text.className = "place-text";
     const name = document.createElement("strong");
     name.textContent = landmark.name;
-
-    const type = document.createElement("span");
-    type.textContent = landmark.type;
-
-    button.append(image, name, type);
+    const hook = document.createElement("span");
+    hook.textContent = landmark.hook;
+    text.append(name, hook);
+    button.append(number, text, image);
     dom.placeList.append(button);
   });
 }
@@ -663,7 +596,6 @@ function setStoryImage(photo) {
   dom.storyImageSkeleton.classList.remove("is-hidden", "is-error");
   dom.storyImageSkeleton.textContent = "";
   dom.storyImage.alt = photo.alt;
-  dom.storyImage.referrerPolicy = "no-referrer";
   dom.storyImage.onload = () => {
     if (request !== imageRequest) return;
     dom.storyImage.classList.add("is-loaded");
@@ -679,42 +611,37 @@ function setStoryImage(photo) {
 }
 
 function renderHotspots() {
+  const district = getDistrict(state.districtId);
   const items = state.level === "city"
-    ? DISTRICTS.map((district) => ({ type: "district", data: district }))
-    : (getDistrict(state.districtId)?.landmarks || []).map((landmark) => ({
-        type: "landmark",
-        data: landmark,
-      }));
+    ? DISTRICTS.map((data, index) => ({ type: "district", data, index }))
+    : (district?.landmarks || []).map((data, index) => ({ type: "landmark", data, index }));
 
   dom.hotspots.replaceChildren();
   hotspotElements = new Map();
-  items.forEach(({ type, data }) => {
+  items.forEach(({ type, data, index }) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "hotspot";
+    button.className = "tag";
     button.dataset.type = type;
-    button.dataset.id = data.id;
-    const itemDistrict = type === "district" ? data : getDistrict(state.districtId);
-    button.style.setProperty("--item-color", itemDistrict?.color || CITY.scene.accent);
-    button.setAttribute("aria-label", t(state.language, "openHotspot", {
-      verb: t(state.language, type === "district" ? "explore" : "open"),
+    button.setAttribute("aria-label", t(state.language, type === "district" ? "exploreDistrict" : "openHotspot", {
       name: data.name,
       hook: data.hook,
     }));
-    if (data.id === state.landmarkId) button.classList.add("is-active");
-
-    const label = document.createElement("span");
-    label.className = "hotspot-label";
-    label.textContent = data.name;
+    if (data.id === state.landmarkId) button.classList.add("is-current");
+    const card = document.createElement("span");
+    card.className = "tag-card";
+    const number = document.createElement("span");
+    number.className = "tag-n";
+    number.textContent = String(index + 1);
+    const name = document.createElement("span");
+    name.className = "tag-name";
+    name.textContent = data.name;
+    card.append(number, name);
     const stem = document.createElement("span");
-    stem.className = "hotspot-stem";
+    stem.className = "tag-stem";
     stem.setAttribute("aria-hidden", "true");
-    button.append(label, stem);
-
-    button.addEventListener("click", () => {
-      if (type === "district") selectDistrict(data.id);
-      else selectLandmark(data.id);
-    });
+    button.append(card, stem);
+    button.addEventListener("click", () => (type === "district" ? selectDistrict(data.id) : selectLandmark(data.id)));
     button.addEventListener("pointerenter", () => scene?.setHover({ type, id: data.id }));
     button.addEventListener("pointerleave", () => scene?.setHover(null));
     dom.hotspots.append(button);
@@ -723,88 +650,91 @@ function renderHotspots() {
 }
 
 function updateHotspotPositions(labels) {
-  const topbarHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-height")) || 72;
-  const panelWidth = window.innerWidth > 720
-    ? Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--panel-width")) || 440
-    : 0;
+  const width = window.innerWidth;
+  const frame = dom.hotspots.getBoundingClientRect();
+  const local = (element) => {
+    const r = element.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top - frame.top, bottom: r.bottom - frame.top };
+  };
+  const wide = width >= 900;
+  const top = 6;
+  const right = wide && state.level !== "city" ? width - dom.story.offsetWidth - 8 : width - 8;
+  const sheet = wide ? null : state.level === "city" ? dom.titleBlock : dom.story;
+  const blockRect = dom.titleBlock.hidden ? null : local(dom.titleBlock);
+  const bottom = sheet && !sheet.hidden ? local(sheet).top - 6 : frame.height - 8;
+  const fixed = blockRect && wide ? [blockRect] : [];
+  if (state.level !== "city") fixed.push(local(dom.sky));
 
-  const seen = new Set();
-  const occupied = [];
-  const labelOffsets = [0, -48, 48, -96, 96];
-  const orderedLabels = [...labels].sort((a, b) => a.depth - b.depth);
-
-  orderedLabels.forEach((label) => {
-    const key = `${label.type}:${label.id}`;
-    const element = hotspotElements.get(key);
-    if (!element) return;
-    seen.add(key);
-    const behindPanel = window.innerWidth > 720 && label.x > window.innerWidth - panelWidth - 20;
-    const aboveTopbar = label.y < topbarHeight + 8;
-    const scale = clampScale(1.04 - Math.max(0, label.depth) * 0.16);
-    const baseAnchorY = label.y - topbarHeight;
-    const width = Math.max(108, element.offsetWidth) * scale;
-    const height = Math.max(52, element.offsetHeight) * scale;
-    let placement = null;
-
-    if (label.visible && !behindPanel && !aboveTopbar) {
-      for (const offset of labelOffsets) {
-        const anchorY = baseAnchorY + offset;
+  const sized = labels.flatMap((label) => {
+    const element = hotspotElements.get(`${label.type}:${label.id}`);
+    return element ? [{ ...label, element, w: element.firstChild.offsetWidth, h: element.firstChild.offsetHeight }] : [];
+  });
+  const place = (order) => {
+    const occupied = [...fixed];
+    const placed = new Map();
+    order.forEach((label) => {
+      if (!label.visible || label.y > bottom) return;
+      const side = label.w / 2 - 10;
+      const candidates = [[0, 18], [0, 44], [side, 18], [-side, 18], [0, 70], [side, 44], [-side, 44], [side, 70], [-side, 70], [0, 96], [side, 96], [-side, 96]];
+      for (const [dx, stem] of candidates) {
         const rect = {
-          left: label.x - width / 2 - 7,
-          right: label.x + width / 2 + 7,
-          top: anchorY - height - 7,
-          bottom: anchorY + 7,
+          left: label.x + dx - label.w / 2 - 4,
+          right: label.x + dx + label.w / 2 + 4,
+          top: label.y - stem - label.h - 4,
+          bottom: label.y - stem + 4,
         };
-        const overlaps = occupied.some((item) => !(
-          rect.right < item.left
-          || rect.left > item.right
-          || rect.bottom < item.top
-          || rect.top > item.bottom
-        ));
-        if (rect.top >= 8 && rect.bottom <= window.innerHeight - topbarHeight - 8 && !overlaps) {
-          placement = { anchorY, rect };
+        const clear = !occupied.some((o) => !(rect.right < o.left || rect.left > o.right || rect.bottom < o.top || rect.top > o.bottom));
+        if (clear && rect.top >= top && rect.left >= 4 && rect.right <= right) {
+          occupied.push(rect);
+          placed.set(label.id, { stem, dx });
           break;
         }
       }
+    });
+    return placed;
+  };
+  /* No single order fits every view, so keep the one that leaves the fewest places unnamed. */
+  const first = (id) => (a, b) => (b.id === id) - (a.id === id);
+  const openFirst = first(state.landmarkId);
+  const sides = [() => 0, (a, b) => a.y - b.y, (a, b) => b.y - a.y, (a, b) => a.x - b.x, (a, b) => b.x - a.x];
+  let placed = new Map();
+  for (const { id } of sized) {
+    for (const by of sides) {
+      const next = place([...sized].sort((a, b) => openFirst(a, b) || first(id)(a, b) || by(a, b)));
+      if (next.size > placed.size) placed = next;
     }
+    if (placed.size === sized.length) break;
+  }
 
-    if (placement) occupied.push(placement.rect);
-    element.style.left = `${label.x}px`;
-    element.style.top = `${placement?.anchorY ?? baseAnchorY}px`;
-    element.style.setProperty("--hotspot-scale", String(scale));
-    element.classList.toggle("is-visible", Boolean(placement));
-    element.classList.toggle("is-occluded", !placement);
-  });
-
-  hotspotElements.forEach((element, key) => {
-    if (!seen.has(key)) {
-      element.classList.remove("is-visible");
-      element.classList.add("is-occluded");
-    }
+  sized.forEach((label) => {
+    const spot = placed.get(label.id);
+    label.element.style.transform = `translate(${label.x.toFixed(1)}px, ${label.y.toFixed(1)}px)`;
+    label.element.style.setProperty("--stem", `${spot?.stem ?? 18}px`);
+    label.element.style.setProperty("--dx", `${spot?.dx ?? 0}px`);
+    label.element.classList.toggle("is-hidden", !spot);
   });
 }
 
 function updateHotspotHover(interaction) {
-  hotspotElements.forEach((element, key) => {
-    element.classList.toggle("is-active", key === (interaction ? `${interaction.type}:${interaction.id}` : ""));
-  });
+  const key = interaction ? `${interaction.type}:${interaction.id}` : "";
+  hotspotElements.forEach((element, id) => element.classList.toggle("is-hover", id === key));
 }
 
 function renderDistrictRail() {
   dom.districtRail.replaceChildren();
+  const list = document.createElement("ol");
   DISTRICTS.forEach((district) => {
+    const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.districtId = district.id;
-    button.style.setProperty("--item-color", district.color);
     button.textContent = district.name;
-    button.setAttribute("aria-label", t(state.language, "exploreDistrict", {
-      name: district.name,
-      hook: district.hook,
-    }));
+    button.setAttribute("aria-label", t(state.language, "exploreDistrict", { name: district.name, hook: district.hook }));
     button.addEventListener("click", () => selectDistrict(district.id));
-    dom.districtRail.append(button);
+    item.append(button);
+    list.append(item);
   });
+  dom.districtRail.append(list);
 }
 
 function renderDistrictRailState() {
@@ -820,23 +750,16 @@ function renderTrailOptions() {
     button.type = "button";
     button.className = "trail-option";
     button.addEventListener("click", () => startTrail(trail.id));
-
-    const copy = document.createElement("div");
     const title = document.createElement("strong");
     title.textContent = trail.name;
-    const hook = document.createElement("p");
+    const hook = document.createElement("span");
     hook.textContent = trail.hook;
-    copy.append(title, hook);
-
     const count = document.createElement("span");
-    count.textContent = t(state.language, "trailPlaces", { count: trail.stops.length });
-    button.append(copy, count);
+    count.className = "trail-option-count";
+    count.textContent = countOf(state.language, trail.stops.length, "place");
+    button.append(title, hook, count);
     dom.trailOptions.append(button);
   });
-}
-
-function openTrails() {
-  openDialog(dom.trailsDialog);
 }
 
 function startTrail(id) {
@@ -845,8 +768,9 @@ function startTrail(id) {
   state.trailId = id;
   state.trailIndex = 0;
   dom.trailsDialog.close();
-  selectLandmark(trail.stops[0], { fromTrail: true });
-  announce(t(state.language, "trailStarted", { trail: trail.name, count: trail.stops.length }));
+  selectLandmark(trail.stops[0], { fromTrail: true, announce: false });
+  focusStory();
+  announce(t(state.language, "trailStarted", { trail: trail.name, places: countOf(state.language, trail.stops.length, "place") }));
 }
 
 function advanceTrail() {
@@ -858,7 +782,7 @@ function advanceTrail() {
     return;
   }
   state.trailIndex += 1;
-  selectLandmark(trail.stops[state.trailIndex], { fromTrail: true });
+  selectLandmark(trail.stops[state.trailIndex], { fromTrail: true, focus: false });
 }
 
 function exitTrail({ render = true } = {}) {
@@ -871,12 +795,9 @@ function renderTrailProgress() {
   const trail = TRAILS.find((item) => item.id === state.trailId);
   dom.trailProgress.hidden = !trail;
   if (!trail) return;
+  dom.trailName.textContent = `${t(state.language, "trailLabel")} ${trail.name},`;
   dom.trailCount.textContent = `${state.trailIndex + 1} / ${trail.stops.length}`;
-  dom.trailName.textContent = trail.name;
-  dom.trailNext.textContent = t(
-    state.language,
-    state.trailIndex === trail.stops.length - 1 ? "finishTrail" : "nextPlace",
-  );
+  dom.trailNext.textContent = t(state.language, state.trailIndex === trail.stops.length - 1 ? "finishTrail" : "nextPlace");
 }
 
 function renderFallbackDistricts() {
@@ -884,6 +805,7 @@ function renderFallbackDistricts() {
   DISTRICTS.forEach((district) => {
     const button = document.createElement("button");
     button.type = "button";
+    button.className = "bar-link";
     button.textContent = district.name;
     button.addEventListener("click", () => {
       dom.webglError.hidden = true;
@@ -895,64 +817,34 @@ function renderFallbackDistricts() {
 
 function showWebglFallback() {
   dom.webglError.hidden = false;
-  state.entered = true;
-  dom.app.classList.add("has-entered");
 }
 
-function applyTheme(theme, persist) {
-  state.theme = theme;
-  document.documentElement.dataset.theme = theme;
-  dom.themeLabel.textContent = t(state.language, theme === "dark" ? "night" : "day");
-  dom.themeButton.setAttribute("aria-label", t(state.language, theme === "dark" ? "switchDay" : "switchNight"));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute(
-    "content",
-    CITY?.id === "klaipeda"
-      ? theme === "dark" ? "#06161d" : "#dff0ef"
-      : theme === "dark" ? "#0d1110" : "#e4eadf",
-  );
-  scene?.setTheme(theme);
-  if (persist) writeStorage("cities-inside-theme", theme);
-}
+/* Routing and helpers */
 
 function applyRoute(route, options = {}) {
   if (route.cityId !== CITY.id) {
-    switchCity(route.cityId, {
-      ...options,
-      route,
-      animate: options.immediate ? false : options.animate,
-    });
+    switchCity(route.cityId, { ...options, route });
     return;
   }
   applyLocalRoute(route, options);
 }
 
 function applyLocalRoute(route, options = {}) {
-  if (route.level === "landmark") selectLandmark(route.id, options);
-  else if (route.level === "district") selectDistrict(route.id, options);
+  if (route.level === "landmark") selectLandmark(route.id, { ...options, focus: false });
+  else if (route.level === "district") selectDistrict(route.id, { ...options, focus: false });
   else goToCity(options);
 }
 
 function parseHash() {
-  const hash = window.location.hash.replace(/^#/, "");
-  const params = new URLSearchParams(hash);
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const placeId = params.get("place");
   const districtId = params.get("district");
   let cityId = params.get("city") || "vilnius";
-
-  if (!params.get("city") && placeId) {
-    cityId = CITIES.find((city) => findLandmark(city, placeId))?.id || cityId;
-  }
-  if (!params.get("city") && districtId) {
-    cityId = CITIES.find((city) => findDistrict(city, districtId))?.id || cityId;
-  }
-
+  if (!params.get("city") && placeId) cityId = CITIES.find((city) => findLandmark(city, placeId))?.id || cityId;
+  if (!params.get("city") && districtId) cityId = CITIES.find((city) => findDistrict(city, districtId))?.id || cityId;
   const routeCity = getCity(cityId);
-  if (placeId && findLandmark(routeCity, placeId)) {
-    return { cityId: routeCity.id, level: "landmark", id: placeId };
-  }
-  if (districtId && findDistrict(routeCity, districtId)) {
-    return { cityId: routeCity.id, level: "district", id: districtId };
-  }
+  if (placeId && findLandmark(routeCity, placeId)) return { cityId: routeCity.id, level: "landmark", id: placeId };
+  if (districtId && findDistrict(routeCity, districtId)) return { cityId: routeCity.id, level: "district", id: districtId };
   return { cityId: routeCity.id, level: "city" };
 }
 
@@ -967,35 +859,12 @@ function updateHistory(hash) {
   window.history.pushState({}, "", hash);
 }
 
+function capitalize(text) {
+  return text ? text[0].toLocaleUpperCase(state.language) + text.slice(1) : "";
+}
+
 function formatCoordinates([lat, lon]) {
-  return `${lat.toFixed(4)}° N<br>${lon.toFixed(4)}° E`;
-}
-
-function setLoading(status, progress) {
-  dom.loadingStatus.textContent = status;
-  dom.loadingProgress.style.width = `${progress}%`;
-}
-
-function preloadImage(url) {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.referrerPolicy = "no-referrer";
-    image.onload = resolve;
-    image.onerror = reject;
-    image.src = url;
-  });
-}
-
-function startIntroFacts() {
-  introFactTimer = window.setInterval(() => {
-    introFactIndex = (introFactIndex + 1) % CITY.quickFacts.length;
-    dom.introFact.classList.add("is-changing");
-    window.setTimeout(() => {
-      dom.introFactIndex.textContent = String(introFactIndex + 1).padStart(2, "0");
-      dom.introFactText.textContent = CITY.quickFacts[introFactIndex];
-      dom.introFact.classList.remove("is-changing");
-    }, 190);
-  }, 3900);
+  return `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
 }
 
 function openDialog(dialog) {
@@ -1004,13 +873,7 @@ function openDialog(dialog) {
 
 function announce(message) {
   dom.liveStatus.textContent = "";
-  window.setTimeout(() => {
-    dom.liveStatus.textContent = message;
-  }, 20);
-}
-
-function clampScale(value) {
-  return Math.max(0.82, Math.min(1.05, value));
+  window.setTimeout(() => (dom.liveStatus.textContent = message), 20);
 }
 
 function readStorage(key) {
@@ -1025,6 +888,8 @@ function writeStorage(key, value) {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // The experience remains fully usable when storage is unavailable.
+    // Storage can be blocked on file:// or in private windows; nothing depends on it.
   }
 }
+
+reduceMotion.addEventListener?.("change", () => window.location.reload());
